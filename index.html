@@ -92,6 +92,9 @@ h1 { font-size: 1rem; font-weight: 600; letter-spacing: .02em; }
 .btn.active { background: var(--left-dim); border-color: var(--left); color: var(--left); }
 #fog-badge { font-size: .72rem; font-weight: 700; letter-spacing: .06em; padding: 4px 10px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border); color: var(--fg-muted); transition: all .3s; }
 #fog-badge.active { background: var(--hazard); border-color: var(--hazard); color: #1d1b16; animation: fogpulse .6s infinite; }
+#imu-badge { font-size: .72rem; font-weight: 700; letter-spacing: .04em; padding: 4px 10px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border); color: var(--fg-muted); white-space: nowrap; }
+#imu-badge.low { border-color: var(--warn); color: var(--warn); }
+#imu-badge[hidden] { display: none !important; }
 @keyframes fogpulse { 0%,100%{opacity:1} 50%{opacity:.6} }
 
 /* Main layout */
@@ -266,10 +269,11 @@ h1 { font-weight: 600; letter-spacing: 0; font-size: 1.02rem; }
 .leg-left::before, .leg-right::before { content: ""; width: 10px; height: 10px; }
 .leg-left::before { background: var(--left); }
 .leg-right::before { background: var(--right); }
-.btn, #fog-badge { border-radius: 0; background: transparent; border: 1px solid var(--bar-line); color: var(--bar-fg); font-family: 'IBM Plex Mono', monospace; font-weight: 500; }
+.btn, #fog-badge, #imu-badge { border-radius: 0; background: transparent; border: 1px solid var(--bar-line); color: var(--bar-fg); font-family: 'IBM Plex Mono', monospace; font-weight: 500; }
 .btn:hover { background: var(--bar-line); }
 .btn.active { background: var(--hazard); border-color: var(--hazard); color: #1d1b16; }
-#fog-badge { color: var(--bar-muted); }
+#fog-badge, #imu-badge { color: var(--bar-muted); }
+#imu-badge.low { color: var(--warn); border-color: var(--warn); }
 #fog-badge.active { color: #1d1b16; }
 
 /* Metric tiles: ink numerals, label above rule */
@@ -299,6 +303,72 @@ canvas, .body3d, .vbtn, .phase-chip, .b3-label, .jv-track, .jv-fill, .asym-track
 .mode-btn { font: 500 .76rem 'IBM Plex Mono', monospace; padding: 5px 11px; background: transparent; color: var(--bar-muted); border: 0; cursor: pointer; }
 .mode-btn:hover { color: var(--bar-fg); }
 .mode-btn.active { background: var(--bar-fg); color: var(--bar); }
+.ds-pick { font: 500 .76rem 'IBM Plex Mono', monospace; padding: 5px 6px; background: transparent; color: var(--bar-fg);
+  border: 1px solid var(--bar-line); max-width: 300px; }
+.ds-pick option { background: var(--surface); color: var(--fg); }
+.ds-pick[hidden], #ds-info[hidden] { display: none !important; }
+.ds-body { font-size: .78rem; line-height: 1.5; }
+.ds-body dt { font-weight: 600; margin-top: 8px; }
+.ds-body dd { margin: 2px 0 0 0; color: var(--fg-muted); }
+.ds-body a { color: var(--accent); }
+.ds-body ol { margin: 6px 0 0 18px; }
+
+/* Live mode (real shoe over Web Serial) */
+.live-ctrls { display: flex; gap: 8px; flex-wrap: wrap; }
+.live-ctrls[hidden], #btn-fog[hidden], #fog-badge[hidden] { display: none !important; }
+.btn.rec { background: var(--left); border-color: var(--left); color: #fff; animation: fogpulse 1s infinite; }
+.btn:disabled { opacity: .4; cursor: default; }
+/* Replay transport bar */
+#replay-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 16px;
+  background: var(--surface2); border-bottom: 1px solid var(--border); color: var(--fg);
+  font: 500 .76rem 'IBM Plex Mono', monospace; }
+#replay-bar[hidden] { display: none !important; }
+.rp-name { font-weight: 700; color: var(--accent); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.rp-b { font: inherit; padding: 4px 8px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); cursor: pointer; border-radius: 0; }
+.rp-b:hover { background: var(--border); }
+.rp-play { min-width: 44px; font-weight: 700; background: var(--hazard); border-color: var(--hazard); color: #1d1b16; }
+.rp-track { position: relative; flex: 1 1 220px; min-width: 160px; height: 22px; }
+.rp-track input { position: absolute; inset: 0; width: 100%; margin: 0; background: transparent; accent-color: var(--hazard); }
+#rp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rp-b.on { background: var(--hazard); border-color: var(--hazard); color: #1d1b16; }
+.rp-b.dirty { border-color: var(--hazard); color: var(--hazard); }
+dialog.net-dlg.wide-dlg { width: min(980px, calc(100vw - 32px)); max-height: calc(100vh - 40px); }
+.net-dlg.wide-dlg select, .net-dlg.wide-dlg input[type=text] { flex: 0 0 auto; padding: 4px 6px; font: .78rem 'IBM Plex Mono', monospace;
+  background: var(--surface2); color: var(--fg); border: 1px solid var(--border); }
+.val-summary { margin: 10px 0 6px; font: 600 .8rem 'IBM Plex Mono', monospace; }
+.val-canvas { display: block; width: 100%; height: 200px; margin: 6px 0; background: var(--surface2); border: 1px solid var(--border); cursor: pointer; }
+.val-table-wrap { max-height: 240px; overflow: auto; border: 1px solid var(--border); margin-top: 6px; }
+.val-table { width: 100%; border-collapse: collapse; font: .74rem 'IBM Plex Mono', monospace; }
+.val-table th, .val-table td { padding: 4px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.val-table th { position: sticky; top: 0; background: var(--surface2); color: var(--fg-muted); font-weight: 600; }
+.val-table tr.go { cursor: pointer; }
+.val-table tr.go:hover td { background: var(--surface2); }
+.val-table .hit { color: var(--ok); font-weight: 700; } .val-table .miss { color: var(--danger); font-weight: 700; } .val-table .extra { color: var(--warn); font-weight: 700; }
+.cmp-table td:nth-child(n+2), .cmp-table th:nth-child(n+2) { text-align: right; }
+.cmp-name { font: .74rem 'IBM Plex Mono', monospace; color: var(--fg); max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-chart-title { margin-top: 10px; font-size: .72rem; color: var(--fg-muted); }
+.rp-time { font-variant-numeric: tabular-nums; min-width: 120px; text-align: right; }
+.asym-label { width: auto; min-width: 20px; }
+#btn-wifiset[hidden], #btn-ble[hidden], #btn-wifi[hidden] { display: none !important; }
+dialog.net-dlg { margin: auto; border: 1px solid var(--border); border-top: 3px solid var(--hazard); background: var(--surface); color: var(--fg);
+  padding: 16px; width: min(380px, calc(100vw - 32px)); font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+dialog.net-dlg::backdrop { background: rgba(0,0,0,.5); }
+.net-dlg h3 { font-size: .95rem; font-weight: 600; margin-bottom: 6px; }
+.net-dlg p { font-size: .75rem; color: var(--fg-muted); margin-bottom: 12px; line-height: 1.4; }
+.net-dlg label { display: block; font-size: .72rem; color: var(--fg-muted); margin: 8px 0 3px; }
+.net-dlg input[type=text], .net-dlg input[type=password] { width: 100%; padding: 7px 8px; font: .85rem 'IBM Plex Mono', monospace;
+  background: var(--surface2); color: var(--fg); border: 1px solid var(--border); }
+.net-dlg .row { display: flex; align-items: center; gap: 6px; font-size: .72rem; color: var(--fg-muted); margin-top: 6px; }
+.net-dlg .pick-row { display: flex; gap: 6px; }
+.net-dlg select { flex: 1; min-width: 0; padding: 7px 6px; font: .85rem 'IBM Plex Mono', monospace;
+  background: var(--surface2); color: var(--fg); border: 1px solid var(--border); }
+.net-dlg #wifi-ssid { margin-top: 6px; }
+.net-dlg .hint { font-size: .66rem; color: var(--fg-muted); margin-top: 5px; line-height: 1.35; }
+.net-dlg input:disabled { opacity: .45; }
+.net-dlg .dlg-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.net-dlg .btn { background: var(--surface2); border: 1px solid var(--border); color: var(--fg); }
+.net-dlg .btn.primary { background: var(--hazard); border-color: var(--hazard); color: #1d1b16; }
 </style>
 
 <!-- Header -->
@@ -317,16 +387,147 @@ canvas, .body3d, .vbtn, .phase-chip, .b3-label, .jv-track, .jv-fill, .asym-track
       <span class="leg-label leg-left">LEFT</span>
       <span class="leg-label leg-right">RIGHT</span>
     </div>
-    <div class="mode-switch" role="group" aria-label="Recorded walk">
-      <button class="mode-btn" data-mode="healthy" onclick="setMode('healthy')">Healthy</button>
-      <button class="mode-btn active" data-mode="pd" onclick="setMode('pd')">Parkinson's</button>
+    <div class="mode-switch" role="tablist" aria-label="Data source">
+      <button class="mode-btn" role="tab" data-src="live" onclick="setSource('live')" title="Your shoe, over USB or WiFi">Live shoe</button>
+      <button class="mode-btn active" role="tab" data-src="physionet" onclick="setSource('physionet')" title="PhysioNet gaitpdb insoles: healthy and Parkinson's (built in)">PhysioNet</button>
+      <button class="mode-btn" role="tab" data-src="daphnet" onclick="setSource('daphnet')" title="Daphnet: real freezing of gait, ankle accelerometer, clinician-annotated">Daphnet FoG</button>
+      <button class="mode-btn" role="tab" data-src="weargait" onclick="setSource('weargait')" title="WearGait-PD: insoles + IMUs, Parkinson's and controls">WearGait-PD</button>
+    </div>
+    <select id="ds-pick" class="ds-pick" onchange="dsPick(this.value)" aria-label="Recording" hidden></select>
+    <button class="btn" id="ds-info" onclick="dsInfoOpen()" title="About this dataset: what's measured, what's estimated, license and citation" hidden>ⓘ About</button>
+    <div class="live-ctrls" id="live-ctrls" hidden>
+      <button class="btn" id="btn-connect" onclick="liveToggleConnect()" title="Shoe plugged into this computer by USB">Connect USB</button>
+      <button class="btn" id="btn-wifi" onclick="liveOpenWifiConnect()" title="Shoe on a battery bank: connect over WiFi">Connect WiFi</button>
+      <button class="btn" id="btn-wifiset" onclick="liveOpenWifiSetup()" title="Save a WiFi network on the shoe (needs USB)" hidden>WiFi setup</button>
+      <button class="btn" id="btn-ble" onclick="liveToggleBle()" title="Only if the firmware is built with ENABLE_BLE 1" hidden>Connect Bluetooth</button>
+      <button class="btn" id="btn-side" onclick="liveToggleSide()" title="Which foot the shoe is on">Shoe: R</button>
+      <button class="btn" id="btn-cal" onclick="liveCalibrate()" title="Shoe re-calibrates: stand still, foot flat, for 3 s">Calibrate</button>
+      <button class="btn" id="btn-zero" onclick="liveZero()" title="Use the current pose as zero orientation (display only)">Zero</button>
+      <button class="btn" id="btn-mount" onclick="liveRotateMount()" title="If lifting the toe shows negative pitch: change which sensor axis is 'forward'">↻ Axis</button>
+      <button class="btn" id="btn-fogth" onclick="liveSend('g')" title="Freezing-of-gait sensitivity: cycles the shoe's threshold 2.0 / 2.5 / 3.0 (default) / 4.0. Lower = catches more freezes, more false alarms">FoG sens.</button>
+      <button class="btn" id="btn-arvr" onclick="liveSend('v')" title="BNO086 ARVR-stabilized rotation on/off (smoother angles at rest, no lag). Saved on the shoe">Smooth</button>
+      <button class="btn" id="btn-dcd" onclick="liveSend('d')" title="Save the BNO086's own sensor calibration now (it reloads at power-up) and show its accuracy">Save IMU cal</button>
+      <button class="btn" id="btn-rec" onclick="liveToggleRec()">● Record</button>
+      <button class="btn" id="btn-folder" onclick="livePickFolder()" title="Choose the folder recordings are saved in (e.g. shoe code\sessions)">📁 Folder</button>
+      <button class="btn" id="btn-mark" onclick="bookmarkAdd(event.shiftKey)" title="Bookmark this moment (M): e.g. press it when you trip, so you can check the shoe caught it. Shift+M: type a label">🔖 Mark</button>
+      <button class="btn" id="btn-review" onclick="replayFromLive()" title="Instant replay: scrub back through the last 20 minutes of live data (the shoe keeps streaming and recording)">⏪ Review</button>
+      <button class="btn" id="btn-open" onclick="replayOpenFile()" title="Replay a saved session CSV (or drop a CSV onto the page)">📂 Open recording</button>
     </div>
     <button class="btn" id="btn-fog" onclick="triggerFoG()">Simulate FoG</button>
     <div id="fog-badge">FoG: CLEAR</div>
+    <div id="imu-badge" hidden></div>
     <button class="btn active" id="btn-run" onclick="toggleRun()">■ LIVE</button>
     <button class="btn" id="btn-theme" onclick="toggleTheme()">◐</button>
   </div>
 </header>
+<div id="replay-bar" hidden>
+  <span id="rp-name" class="rp-name"></span>
+  <div class="rp-btns">
+    <button class="rp-b" onclick="replaySeek(0)" title="Restart (Home)">⏮</button>
+    <button class="rp-b rp-shoe" onclick="replayJumpMark(-1)" title="Previous misstep ( [ )">◀⚠</button>
+    <button class="rp-b" onclick="transportNudge(-5)" title="Back 5 s (←)">⏪5s</button>
+    <button class="rp-b" onclick="replayStep(-1)" title="Back one sample ( , )">◀|</button>
+    <button class="rp-b rp-play" id="rp-play" onclick="replayToggle()" title="Play / pause (Space)">▶</button>
+    <button class="rp-b" onclick="replayStep(1)" title="Forward one sample ( . )">|▶</button>
+    <button class="rp-b" onclick="transportNudge(5)" title="Forward 5 s (→)">5s⏩</button>
+    <button class="rp-b rp-shoe" onclick="replayJumpMark(1)" title="Next misstep ( ] )">⚠▶</button>
+    <select id="rp-speed" class="rp-b" onchange="transportSetSpeed(+this.value)" title="Playback speed (− / +)">
+      <option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+      <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+    </select>
+  </div>
+  <div class="rp-track" title="Ticks: grey = heel strikes, red = missteps, blue = your bookmarks; shaded = A–B loop">
+    <canvas id="rp-canvas"></canvas>
+    <input type="range" id="rp-seek" min="0" max="1000" step="1" value="0" aria-label="Position in recording"
+           oninput="replaySeek(this.value / 1000 * tDur(), true)">
+  </div>
+  <span id="rp-time" class="rp-time">0:00.0 / 0:00</span>
+  <div class="rp-btns">
+    <button class="rp-b rp-mark" onclick="bookmarkAdd(event.shiftKey)" title="Bookmark this moment (M). Shift+M or Shift+click: type a label. Del: remove the nearest bookmark">🔖</button>
+    <button class="rp-b" onclick="replayJumpBookmark(-1)" title="Previous bookmark ( { )">◀🔖</button>
+    <button class="rp-b" onclick="replayJumpBookmark(1)" title="Next bookmark ( } )">🔖▶</button>
+    <button class="rp-b" id="rp-a" onclick="loopSet('a')" title="Loop start here (A)">A</button>
+    <button class="rp-b" id="rp-b" onclick="loopSet('b')" title="Loop end here (B)">B</button>
+    <button class="rp-b" id="rp-loop" onclick="loopToggle(event)" title="Loop A–B on/off (L). Shift+click: clear A and B">⟲ Loop</button>
+    <button class="rp-b rp-shoe" onclick="clipExport()" title="Save the A–B section as its own CSV">✂ Clip</button>
+    <button class="rp-b rp-shoe" id="rp-save" onclick="replaySaveMarks()" title="Save the recording with its bookmarks">💾 Save</button>
+    <button class="rp-b rp-shoe" onclick="validateOpen()" title="Your bookmarks vs the shoe's detections: hits, misses, extras">📊 Validate</button>
+    <button class="rp-b" id="rp-compare" onclick="compareOpen()" title="Compare this session with another, side by side">⚖ Compare</button>
+    <button class="rp-b" onclick="reportOpen()" title="Printable session report (summary, charts, events, validation): save as PDF or HTML">📄 Report</button>
+  </div>
+  <button class="rp-b" id="rp-close" onclick="replayClose()" title="Close the replay (Esc)">✕ Close</button>
+  <input type="file" id="rp-file" accept=".csv,text/csv" hidden onchange="replayFilePicked(this)">
+</div>
+
+<dialog class="net-dlg wide-dlg" id="dlg-ds">
+  <form method="dialog">
+    <h3 id="ds-title">Dataset</h3>
+    <div id="ds-body" class="ds-body"></div>
+    <div class="dlg-btns"><button class="btn" value="close">Close</button></div>
+  </form>
+</dialog>
+<dialog class="net-dlg wide-dlg" id="dlg-validate">
+  <form method="dialog">
+    <h3>Your bookmarks vs the shoe's detections</h3>
+    <p>Bookmark each real stumble/slip while walking (🔖 Mark or M), then check which ones the shoe flagged.
+       Click a row or the chart to jump the replay there.</p>
+    <div class="row">
+      <label for="val-tol" style="margin:0">Match within</label>
+      <select id="val-tol" onchange="validateRender()"><option value="1">±1 s</option><option value="2" selected>±2 s</option><option value="3">±3 s</option></select>
+      <label for="val-filter" style="margin:0 0 0 10px">Count bookmarks labelled</label>
+      <input type="text" id="val-filter" placeholder="any (e.g. stumble|slip)" oninput="validateRender()" style="width:180px">
+    </div>
+    <div id="val-summary" class="val-summary"></div>
+    <canvas id="val-canvas" class="val-canvas"></canvas>
+    <div class="val-table-wrap"><table class="val-table" id="val-table"></table></div>
+    <div class="dlg-btns"><button class="btn" value="close">Close</button></div>
+  </form>
+</dialog>
+<dialog class="net-dlg wide-dlg" id="dlg-compare">
+  <form method="dialog">
+    <h3>Compare sessions</h3>
+    <p>Gait numbers computed from each CSV (both columns use the same calculation). Δ = B − A.</p>
+    <div class="row">
+      <button type="button" class="btn" onclick="compareLoad('A')">Load A…</button>
+      <span id="cmp-name-a" class="cmp-name"></span>
+      <button type="button" class="btn" onclick="compareLoad('B')" style="margin-left:12px">Load B…</button>
+      <span id="cmp-name-b" class="cmp-name"></span>
+    </div>
+    <div class="val-table-wrap"><table class="val-table cmp-table" id="cmp-table"></table></div>
+    <div class="cmp-chart-title">Stride time over the session (ms) · <span style="color:var(--left)">A</span> vs <span style="color:var(--right)">B</span></div>
+    <canvas id="cmp-canvas" class="val-canvas"></canvas>
+    <div class="dlg-btns"><button class="btn" value="close">Close</button></div>
+  </form>
+</dialog>
+
+<dialog class="net-dlg" id="dlg-wifi">
+  <form method="dialog">
+    <h3>Connect over WiFi</h3>
+    <p>The shoe and this computer must be on the same network. The shoe's address appears in the event log
+       ("WIFI: connected … IP …") when it joins, and is remembered here.</p>
+    <label for="wifi-addr">Shoe address</label>
+    <input type="text" id="wifi-addr" placeholder="192.168.1.50 or smartshoe.local" autocomplete="off" spellcheck="false">
+    <div class="dlg-btns"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Connect</button></div>
+  </form>
+</dialog>
+<dialog class="net-dlg" id="dlg-wifiset">
+  <form method="dialog">
+    <h3>WiFi setup</h3>
+    <p>Saves a network on the shoe (up to 3, e.g. home WiFi and your phone's hotspot). It's sent over the USB
+       cable and stored only on the shoe.</p>
+    <label for="wifi-pick">Network</label>
+    <div class="pick-row">
+      <select id="wifi-pick" onchange="liveWifiPickChanged()"></select>
+      <button type="button" class="btn" id="wifi-rescan" onclick="liveWifiScan()">Rescan</button>
+    </div>
+    <input type="text" id="wifi-ssid" maxlength="32" autocomplete="off" spellcheck="false" placeholder="type the network name" hidden>
+    <div class="hint">Only 2.4 GHz networks appear; the shoe can't use 5 GHz. Network missing or hidden? Choose "Other…".</div>
+    <label for="wifi-pass">Password</label>
+    <input type="password" id="wifi-pass" maxlength="63" autocomplete="off">
+    <div class="row"><input type="checkbox" id="wifi-show" onchange="document.getElementById('wifi-pass').type = this.checked ? 'text' : 'password'"><label for="wifi-show" style="margin:0">Show password</label></div>
+    <div class="dlg-btns"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save to shoe</button></div>
+  </form>
+</dialog>
 
 <main>
   <!-- Metric tiles row -->
@@ -386,14 +587,14 @@ canvas, .body3d, .vbtn, .phase-chip, .b3-label, .jv-track, .jv-fill, .asym-track
       </div>
       <!-- Asymmetry bar -->
       <div style="margin-top:10px;">
-        <div class="card-title" style="margin-bottom:4px;">Load Distribution</div>
+        <div class="card-title" id="ld-title" style="margin-bottom:4px;">Load Distribution</div>
         <div class="asym-bar-wrap">
-          <span class="asym-label" style="color:var(--left)">L</span>
+          <span class="asym-label" id="asym-a" style="color:var(--left)">L</span>
           <div class="asym-track">
             <div class="asym-left" id="asym-l" style="width:50%"></div>
             <div class="asym-right" id="asym-r" style="width:50%"></div>
           </div>
-          <span class="asym-label" style="color:var(--right);text-align:right">R</span>
+          <span class="asym-label" id="asym-b" style="color:var(--right);text-align:right">R</span>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:.65rem;color:var(--fg-muted);margin-top:3px;font-family:'IBM Plex Mono',monospace;">
           <span id="asym-lpct">50%</span><span id="asym-rpct">50%</span>
@@ -403,13 +604,13 @@ canvas, .body3d, .vbtn, .phase-chip, .b3-label, .jv-track, .jv-fill, .asym-track
 
     <!-- CoP -->
     <div class="card" style="flex:1;">
-      <div class="card-title">CoP Trajectory</div>
+      <div class="card-title" id="cop-title">CoP Trajectory</div>
       <canvas id="cop-canvas" height="230"></canvas>
     </div>
 
     <!-- Gait phase -->
     <div class="card">
-      <div class="card-title">Gait Phase</div>
+      <div class="card-title" id="phase-title">Gait Phase</div>
       <div class="gait-phase-row">
         <div class="phase-chip" id="ph-heel">HEEL</div>
         <div class="phase-chip" id="ph-flat">FLAT</div>
@@ -422,7 +623,11 @@ canvas, .body3d, .vbtn, .phase-chip, .b3-label, .jv-track, .jv-fill, .asym-track
   <!-- Center body schema -->
   <div class="card center-panel">
     <div class="body-head">
-      <div class="card-title" style="margin:0">Body Node Map · Full Bilateral</div>
+      <div class="card-title" id="body-title" style="margin:0">Body Node Map · Full Bilateral</div>
+      <div class="view-btns" id="bodyview-btns" hidden title="Show one foot or the whole body">
+        <button class="vbtn" data-bv="foot" onclick="setBodyView('foot')">FOOT</button>
+        <button class="vbtn active" data-bv="body" onclick="setBodyView('body')">BODY</button>
+      </div>
       <div class="view-btns" id="view-btns" hidden>
         <button class="vbtn" data-view="side">SIDE</button>
         <button class="vbtn active" data-view="three">3/4</button>
@@ -463,7 +668,7 @@ canvas, .body3d, .vbtn, .phase-chip, .b3-label, .jv-track, .jv-fill, .asym-track
 
   <!-- Gait cycle swimlane -->
   <div class="card swimlane-row">
-    <div class="card-title">Gait Cycle Timeline · 4s Rolling Window</div>
+    <div class="card-title" id="swim-title">Gait Cycle Timeline · 4s Rolling Window</div>
     <canvas id="swim-canvas" height="72"></canvas>
   </div>
 
@@ -471,15 +676,15 @@ canvas, .body3d, .vbtn, .phase-chip, .b3-label, .jv-track, .jv-fill, .asym-track
   <div class="right-panel">
     <!-- IMU nodes -->
     <div class="card">
-      <div class="card-title">Joint Angular Velocity (°/s)</div>
+      <div class="card-title" id="jv-title">Joint Angular Velocity (°/s)</div>
       <div class="jv-list" id="jv-list"></div>
-      <div class="jv-legend"><span>◀ extension</span><span>flexion ▶</span></div>
+      <div class="jv-legend" id="jv-legend"><span>◀ extension</span><span>flexion ▶</span></div>
       <div class="jv-peak" id="jv-peak">Peak knee swing: --</div>
     </div>
 
     <!-- Waveform -->
     <div class="card">
-      <div class="card-title">Shin Sagittal Angle · 5s Window</div>
+      <div class="card-title" id="wave-title">Shin Sagittal Angle · 5s Window</div>
       <canvas id="wave-canvas" height="100"></canvas>
     </div>
 
@@ -550,7 +755,6 @@ const copY = new Float32Array(COP_LEN);
 let copIdx = 0;
 
 // Events
-const events = [];
 
 // ── Gait simulation ───────────────────────────────────────────────
 function recIdx(tt) {
@@ -739,7 +943,8 @@ const FSR_INSOLE = {
   ],
 };
 
-function drawFoot(canvasId, fsrVals, side) {
+// opts (live mode): { sensors: [...] positions, text: [...] value labels, note: 'centred message' }
+function drawFoot(canvasId, fsrVals, side, opts) {
   const c = document.getElementById(canvasId);
   if (!c) return;
   const W = c.offsetWidth || 90;
@@ -777,7 +982,7 @@ function drawFoot(canvasId, fsrVals, side) {
   });
 
   // FSR sensor nodes
-  const sensors = FSR_INSOLE[side];
+  const sensors = (opts && opts.sensors) || FSR_INSOLE[side];
   sensors.forEach((fsr, i) => {
     const v = Math.min(1, Math.max(0, fsrVals[i]));
     const x = fsr.x * W, y = fsr.y * H;
@@ -804,28 +1009,36 @@ function drawFoot(canvasId, fsrVals, side) {
     ctx.fillStyle = getCSS('--fg-muted');
     ctx.font = `${7}px 'IBM Plex Mono',monospace`;
     ctx.textAlign = 'center';
-    const labelY = (fsr.y > 0.75) ? y - r - 3 : y + r + 9;
-    ctx.fillText(fsr.label, x, labelY);
+    const lx = x + (fsr.dx || 0) * (W / 90);
+    const labelY = (fsr.dy !== undefined) ? y + fsr.dy : (fsr.y > 0.75) ? y - r - 3 : y + r + 9;
+    ctx.fillText(fsr.label, lx, labelY);
 
     // Value
     ctx.fillStyle = v > 0.3 ? col : getCSS('--fg-muted');
     ctx.font = `600 ${8}px 'IBM Plex Mono',monospace`;
-    ctx.fillText(Math.round(v*100)+'%', x, labelY + 9);
+    ctx.fillText(opts && opts.text ? opts.text[i] : Math.round(v*100)+'%', lx, labelY + 9);
   });
+  if (opts && opts.note) {
+    ctx.fillStyle = getCSS('--fg-muted');
+    ctx.font = `${8}px 'IBM Plex Mono',monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText(opts.note, W / 2, H * 0.52);
+  }
 
-  // Medial/lateral labels
+  // Medial/lateral labels (lower in live mode, clear of the MH1/MH5 readouts)
   ctx.font = `${7}px 'IBM Plex Sans',sans-serif`;
   ctx.fillStyle = getCSS('--fg-muted');
+  const mlY = H * (opts && opts.sensors ? 0.66 : 0.50);
   if (side==='L') {
-    ctx.textAlign='left';  ctx.fillText('MED', W*0.62, H*0.50);
-    ctx.textAlign='right'; ctx.fillText('LAT', W*0.28, H*0.50);
+    ctx.textAlign='left';  ctx.fillText('MED', W*0.62, mlY);
+    ctx.textAlign='right'; ctx.fillText('LAT', W*0.28, mlY);
   } else {
-    ctx.textAlign='right'; ctx.fillText('MED', W*0.38, H*0.50);
-    ctx.textAlign='left';  ctx.fillText('LAT', W*0.72, H*0.50);
+    ctx.textAlign='right'; ctx.fillText('MED', W*0.38, mlY);
+    ctx.textAlign='left';  ctx.fillText('LAT', W*0.72, mlY);
   }
 }
 
-function drawCoP(vals) {
+function drawCoP(vals, sideLabels) {
   const c = document.getElementById('cop-canvas');
   if (!c) return;
   const W = fitWidth(c) || 180;
@@ -880,8 +1093,9 @@ function drawCoP(vals) {
   ctx.textAlign = 'center';
   ctx.fillText('TOE', W/2, 10);
   ctx.fillText('HEEL', W/2, H-3);
-  ctx.textAlign = 'left'; ctx.fillText('L', 4, H/2+4);
-  ctx.textAlign = 'right'; ctx.fillText('R', W-4, H/2+4);
+  const sl = sideLabels || ['L', 'R'];
+  ctx.textAlign = 'left'; ctx.fillText(sl[0], 4, H/2+4);
+  ctx.textAlign = 'right'; ctx.fillText(sl[1], W-4, H/2+4);
 }
 
 // Draw a rounded tapered limb segment (anatomical)
@@ -1262,11 +1476,24 @@ function renderIMU(nodeId, angVel, side) {
   }).join('');
 }
 
-function addEvent(msg, color) {
+// One event log per tab, so demo/simulation messages never show up under Live shoe (and vice versa).
+// Messages from the shoe's data stream always go to the Live log (LOG_FORCE), whatever tab is open.
+const EVENT_LOGS = {};
+let LOG_FORCE = null;
+function shownLogKey() { return (typeof SRC !== 'undefined' && SRC) || 'physionet'; }   // the open tab's log
+function logKey() { return LOG_FORCE || shownLogKey(); }                                   // where a new event is filed
+function addEvent(msg, color, key) {
+  if (typeof RP !== 'undefined' && RP.silent) return;   // seeking: re-processing rows without logging
   const now = new Date();
-  const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}.${String(Math.floor(now.getMilliseconds()/100))}`;
-  events.unshift({ts, msg, color});
-  if (events.length > 50) events.length = 50; // hard cap — never grows beyond 50
+  const ts = (typeof RP !== 'undefined' && RP.active && RP.feeding) ? '▶ ' + fmtClock(RP.pos, true)
+    : `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}.${String(Math.floor(now.getMilliseconds()/100))}`;
+  const k = key || logKey(), list = EVENT_LOGS[k] || (EVENT_LOGS[k] = []);
+  list.unshift({ts, msg, color});
+  if (list.length > 50) list.length = 50; // hard cap — never grows beyond 50
+  if (k === shownLogKey()) renderEventLog();
+}
+function renderEventLog() {
+  const events = EVENT_LOGS[shownLogKey()] || [];
   const log = document.getElementById('event-log');
   if (log) {
     log.innerHTML = events.map(e=>`<div class="event-entry">
@@ -1287,7 +1514,8 @@ function jointAngles(tt, side) {
 }
 
 // Draw a semicircular arc gauge
-function drawArcGauge(canvasId, value, maxVal, color, minVal) {
+function drawArcGauge(canvasId, value, maxVal, color, minVal, unit) {
+  if (unit === undefined) unit = '°';
   const c = document.getElementById(canvasId);
   if (!c) return;
   const W = c.offsetWidth || 90;
@@ -1346,9 +1574,9 @@ function drawArcGauge(canvasId, value, maxVal, color, minVal) {
   ctx.fillStyle = getCSS('--fg-muted');
   ctx.font = `${8}px 'IBM Plex Mono',monospace`;
   ctx.textAlign = 'left';
-  ctx.fillText(minVal !== undefined ? minVal+'°' : '0°', 2, H-2);
+  ctx.fillText((minVal !== undefined ? minVal : 0) + unit, 2, H-2);
   ctx.textAlign = 'right';
-  ctx.fillText(maxVal+'°', W-2, H-2);
+  ctx.fillText(maxVal + unit, W-2, H-2);
 }
 
 // ── Swimlane gait timeline ─────────────────────────────────────────
@@ -1652,6 +1880,7 @@ function refreshColors3D() {
 
 function draw3D(metrics) {
   const B = B3; if (!B.renderer) return;
+  B.root.visible = true; if (B.shoe) B.shoe.g.visible = false; // leaving live mode
   const v = B.v;
   const w = B.host.clientWidth, h = B.host.clientHeight;
   if (w !== B.w || h !== B.h) {
@@ -1680,7 +1909,38 @@ function draw3D(metrics) {
   B.pelvis.rotation.y = -0.12 * (aL.hip - aR.hip);
   B.torso.rotation.y = 0.2 * (aL.hip - aR.hip);
   B.torso.rotation.z = -(PF.trunk + 0.015 * Math.sin(4 * Math.PI * metrics.pL));
+  ['L', 'R'].forEach(s => B.legs[s].discs[1].position.set(0.05, -0.018, (s === 'L' ? 1 : -1) * 0.018));   // arch disc (demo data)
+  draw3DFinish(fogActive, `${rec().meta.file} · pressure: recorded · joints: simulated`);
+}
 
+// Measured pose (dataset replays): segment inclinations in degrees, thigh/shank + = distal end forward,
+// foot + = toes up, trunk + = leaning forward. fsr = 4 sites per foot (heel, MH5, MH1, big toe), 0..1.
+function draw3DPose(P, caption, fogOn) {
+  const B = B3; if (!B.renderer) return;
+  B.root.visible = true; if (B.shoe) B.shoe.g.visible = false;
+  const w = B.host.clientWidth, h = B.host.clientHeight;
+  if (w !== B.w || h !== B.h) { B.w = w; B.h = h; B.renderer.setSize(w, h, false); B.camera.aspect = w / Math.max(1, h); B.camera.updateProjectionMatrix(); }
+  if (frameCount % 30 === 0) refreshColors3D();
+  const rad = x => (Number(x) || 0) * Math.PI / 180;
+  ['L', 'R'].forEach(side => {
+    const leg = B.legs[side], a = P[side], th = rad(a.th), sh = rad(a.sh), ft = rad(a.ft), s = side === 'L' ? -1 : 1;
+    leg.hip.rotation.z = th; leg.knee.rotation.z = sh - th; leg.ankle.rotation.z = ft - sh;
+    leg.discs[1].position.set(0.17, -0.018, -s * 0.022);   // 4th disc sits under the big toe for shoe-style data
+    // discs: [0] heel, [1] big toe (moved above), [2] ball of little toe, [3] ball of big toe; fsr order: heel, MH5, MH1, toe
+    const f = P.fsr && P.fsr[side], col = side === 'L' ? B.colL : B.colR, siteOfDisc = [0, 3, 1, 2];
+    leg.discs.forEach((d, i) => { const v = f ? Math.min(1, Math.max(0, f[siteOfDisc[i]] || 0)) : 0; d.material.emissive.copy(col).multiplyScalar(v * 1.6); });
+  });
+  const tr = rad(P.trunk), thL = rad(P.L.th), thR = rad(P.R.th);
+  B.arms.L.sh.rotation.z = tr + 0.6 * thR; B.arms.R.sh.rotation.z = tr + 0.6 * thL;   // arms swing with the opposite leg
+  B.arms.L.el.rotation.z = 0.35 + 0.15 * Math.max(0, thR); B.arms.R.el.rotation.z = 0.35 + 0.15 * Math.max(0, thL);
+  B.pelvis.rotation.y = -0.12 * (thL - thR); B.torso.rotation.y = 0.2 * (thL - thR);
+  B.torso.rotation.z = -tr;
+  draw3DFinish(!!fogOn, caption);
+}
+
+// Shared by the simulated and measured doll: ground contact, treadmill floor, IMU pods, camera, labels
+function draw3DFinish(fogOn, caption) {
+  const B = B3, v = B.v, w = B.w, h = B.h;
   // ── Ground contact: drop the body so the lowest heel/toe touches the floor ──
   B.root.position.y = 0; B.root.updateMatrixWorld(true);
   let minY = Infinity, key = null, kx = 0;
@@ -1697,10 +1957,10 @@ function draw3D(metrics) {
   B.pods.forEach((p, i) => {
     const c = p.key === 'L' ? B.colL : p.key === 'R' ? B.colR : B.colA;
     const m = p.mesh.material;
-    if (p.key === 'A' && fogActive) { m.color.copy(B.colH); m.emissive.copy(B.colH); m.emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 8); }
+    if (p.key === 'A' && fogOn) { m.color.copy(B.colH); m.emissive.copy(B.colH); m.emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 8); }
     else { m.color.copy(c); m.emissive.copy(c); m.emissiveIntensity = 0.45 + 0.3 * Math.sin(t * 5 + i); }
   });
-  B.fogRing.material.opacity = fogActive ? 0.35 + 0.35 * Math.sin(t * 8) : 0;
+  B.fogRing.material.opacity = fogOn ? 0.35 + 0.35 * Math.sin(t * 8) : 0;
 
   // ── Camera ──
   if (B.goal) {
@@ -1730,7 +1990,1826 @@ function draw3D(metrics) {
     Bq.el.className = 'b3-label side-' + (leftFirst ? 'R' : 'L');
   });
   const ft = document.getElementById('b3-foot');
-  if (ft) ft.textContent = `${rec().meta.file} · pressure: recorded · joints: simulated`;
+  if (ft) ft.textContent = caption;
+}
+
+// ── LIVE MODE: the real shoe over Web Serial ───────────────────────
+// Reads smart_shoe_wired.ino's JSON lines (115200 baud, 20 Hz) straight from the XIAO's USB port.
+// Everything shown in this mode is measured by the shoe or computed from those measurements.
+const LIVE_FIELDS = ['t','heel','lat','med','toe','roll','pitch','yaw','ax','ay','az',
+                     'phase','strikes','missteps','misstepType','cov','speed','alert','cal',
+                     'fog','fi',   // freezing-of-gait flag and freeze index (firmware with the FoG detector)
+                     'gx','gy','gz','sl','ws','imp','iq','arvr',   // BNO086 extras: gyro deg/s, stride m, speed m/s, impact g, accuracy 0-3
+                     'mark'];   // 'mark' = your bookmark label on that row (dashboard-only column)
+// Bluetooth LE: Nordic UART Service, as advertised by the firmware ("SmartShoe")
+const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_RX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // dashboard -> shoe (commands)
+const NUS_TX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // shoe -> dashboard (JSON lines)
+const FSR_FULL   = 3000;  // raw ADC counts above baseline drawn as a full-scale sensor
+const FSR_LOADED = 60;    // = firmware HEEL_RELEASE; below this a sensor counts as unloaded
+const FW_SLIP = 20.0, FW_STUMBLE = 0.8; // firmware SLIP_THRESH / MIN_SWING_ACCEL (m/s²)
+const ALERT_TXT = ['NORMAL', 'MILD', 'MODERATE', 'HIGH'];
+// Sensor order matches the JSON: heel, lat (MH5), med (MH1), toe (hallux). Left foot: medial = right of image.
+const FSR_LIVE = {
+  L: [ { x: .50, y: .82, r: 11, label: 'Heel' },
+       { x: .32, y: .36, r: 9,  label: 'MH5' },
+       { x: .64, y: .31, r: 9,  label: 'MH1' }, // ball of big toe sits slightly ahead of the little toe's
+       { x: .62, y: .12, r: 8,  label: 'Hallux', dx: -24, dy: 17 } ],
+};
+FSR_LIVE.R = FSR_LIVE.L.map(s => Object.assign({}, s, { x: 1 - s.x, dx: s.dx ? -s.dx : 0 }));
+
+const LIVE_VIA = { serial: 'USB', wifi: 'WiFi', ble: 'Bluetooth' };
+const LV = { port: null, reader: null, closed: null, connected: false, side: 'R', mount: 0,
+  transport: null, bleDev: null, bleRx: null, es: null, wifiAddr: null,
+  last: null, lastWall: 0, rx: [], hist: [], strikeT: null, toeOffT: null, strides: [], stance: null,
+  swingPeak: 0, lastSwingPeak: null, lastMis: null, ml: 50, tare: null, rec: null, recStart: null, buf: [] };
+const LIVE_BUF_MAX = 20 * 60 * 20;   // instant-replay buffer: last 20 min at 20 Hz
+try { const s = localStorage.getItem('shoeSide'); if (s === 'L' || s === 'R') LV.side = s; } catch (e) {}
+try { const m = parseInt(localStorage.getItem('shoeMount'), 10); if ([0, 90, 180, 270].includes(m)) LV.mount = m; } catch (e) {}
+
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const wrap180 = a => ((a % 360) + 540) % 360 - 180;
+
+// ---- Serial connection ----
+async function liveToggleConnect() {
+  if (LV.connected) { liveDisconnect(); return; }
+  if (!('serial' in navigator)) { addEvent('Web Serial is not available here: open this file in desktop Chrome or Edge', 'var(--hazard)'); return; }
+  try {
+    LV.port = await navigator.serial.requestPort();
+    await LV.port.open({ baudRate: 115200 });
+  } catch (e) {
+    addEvent('Not connected: ' + escapeHtml(e.message || e), 'var(--fg-muted)');
+    LV.port = null; return;
+  }
+  LV.connected = true; LV.transport = 'serial'; LV.tare = null; liveResetStats();
+  addEvent('Shoe connected by USB (115200 baud). Close the Python visualizer / Serial Monitor if data stays empty', 'var(--ok)');
+  liveUpdateControls();
+  liveReadLoop();
+}
+
+// ---- Bluetooth LE (Web Bluetooth) ----
+async function liveToggleBle() {
+  if (LV.connected) { liveDisconnect(); return; }
+  if (!navigator.bluetooth) {
+    addEvent('Web Bluetooth is not available here: use desktop Chrome or Edge, open the page from http://localhost (see README), and turn Bluetooth on', 'var(--hazard)');
+    return;
+  }
+  let dev;
+  try {
+    dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [NUS_SERVICE] }, { namePrefix: 'SmartShoe' }], optionalServices: [NUS_SERVICE] });
+  } catch (e) { addEvent('Not connected: ' + escapeHtml(e.message || e), 'var(--fg-muted)'); return; }
+  try {
+    addEvent('Connecting to ' + escapeHtml(dev.name || 'shoe') + ' over Bluetooth…', 'var(--fg-muted)');
+    dev.addEventListener('gattserverdisconnected', liveBleGone);
+    const gatt = await dev.gatt.connect();
+    const svc = await gatt.getPrimaryService(NUS_SERVICE);
+    const tx = await svc.getCharacteristic(NUS_TX);
+    LV.bleRx = await svc.getCharacteristic(NUS_RX);
+    const dec = new TextDecoder();
+    let buf = '';
+    tx.addEventListener('characteristicvaluechanged', ev => {
+      buf += dec.decode(ev.target.value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (line) liveLine(line);
+      }
+      if (buf.length > 8192) buf = '';
+    });
+    await tx.startNotifications();
+    LV.bleDev = dev; LV.transport = 'ble'; LV.connected = true; LV.tare = null; liveResetStats();
+    addEvent('Shoe connected over Bluetooth', 'var(--ok)');
+    liveUpdateControls();
+  } catch (e) {
+    addEvent('Bluetooth connect failed: ' + escapeHtml(e.message || e), 'var(--hazard)');
+    try { dev.gatt.disconnect(); } catch (_) {}
+  }
+}
+function liveBleGone() {
+  if (LV.transport !== 'ble') return;
+  LV.connected = false; LV.transport = null; LV.bleDev = null; LV.bleRx = null;
+  addEvent('Bluetooth disconnected (out of range or shoe powered off?)', 'var(--hazard)');
+  liveUpdateControls();
+}
+
+// ---- WiFi (Server-Sent Events from the shoe's built-in web server) ----
+function liveShoeAddr() {
+  try { return localStorage.getItem('shoeAddr') || 'smartshoe.local'; } catch (e) { return 'smartshoe.local'; }
+}
+function liveOpenWifiConnect() {
+  if (LV.connected) { liveDisconnect(); return; }
+  const dlg = document.getElementById('dlg-wifi');
+  document.getElementById('wifi-addr').value = liveShoeAddr();
+  dlg.returnValue = '';
+  dlg.showModal();
+}
+// Act on the form's submit (fires at once on the button click / Enter), not the dialog's close event
+document.querySelector('#dlg-wifi form').addEventListener('submit', e => {
+  const ok = !e.submitter || e.submitter.value === 'ok';   // Enter in the field has no submitter
+  if (ok) liveConnectWifi(document.getElementById('wifi-addr').value);
+});
+function liveConnectWifi(addr) {
+  addr = String(addr || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+  if (!/^[A-Za-z0-9.\-:\[\]]+$/.test(addr)) { addEvent('That doesn\'t look like an address (e.g. 192.168.1.50)', 'var(--hazard)'); return; }
+  try { localStorage.setItem('shoeAddr', addr); } catch (e) {}
+  const es = new EventSource(`http://${addr}/events`);
+  let opened = false, warned = false;
+  es.onopen = () => {
+    addEvent(opened ? 'WiFi link restored' : 'Shoe connected over WiFi (' + escapeHtml(addr) + ')', 'var(--ok)');
+    opened = true; warned = false;
+  };
+  es.onmessage = e => liveLine(e.data);
+  es.onerror = () => {
+    if (LV.es !== es || warned) return;   // EventSource keeps retrying by itself
+    warned = true;
+    addEvent(opened ? 'WiFi link lost, retrying… (out of range?)'
+                    : `Can't reach the shoe at ${escapeHtml(addr)}. Is it on the same network (LED blinking fast)? Check the address: send "i" over USB.`, 'var(--hazard)');
+  };
+  LV.es = es; LV.wifiAddr = addr; LV.transport = 'wifi'; LV.connected = true; LV.tare = null; liveResetStats();
+  addEvent('Connecting to http://' + escapeHtml(addr) + ' …', 'var(--fg-muted)');
+  liveUpdateControls();
+}
+function liveOpenWifiSetup() {
+  if (LV.transport !== 'serial') { addEvent('WiFi setup needs the shoe connected by USB', 'var(--fg-muted)'); return; }
+  const dlg = document.getElementById('dlg-wifiset');
+  document.getElementById('wifi-pass').value = '';
+  document.getElementById('wifi-ssid').value = '';
+  dlg.returnValue = '';
+  dlg.showModal();
+  liveWifiScan();
+}
+
+// ---- Network picker: the shoe scans, the list fills from its "# SCAN: …" lines ----
+const OTHER_NET = '\u0000other';
+function liveWifiScan() {
+  LV.scan = []; LV.scanning = true;
+  const sel = document.getElementById('wifi-pick');
+  sel.innerHTML = '<option value="">Scanning for networks…</option>';
+  sel.disabled = true;
+  document.getElementById('wifi-rescan').disabled = true;
+  liveWifiPickChanged();
+  liveSend('s');
+  clearTimeout(LV.scanTimer);
+  LV.scanTimer = setTimeout(() => { if (LV.scanning) liveFillWifiPick('No reply from the shoe. Update its firmware, or type the name'); }, 12000);
+}
+function wifiBars(rssi) { return rssi >= -55 ? '▂▄▆█' : rssi >= -67 ? '▂▄▆ ' : rssi >= -78 ? '▂▄  ' : '▂   '; }
+function liveFillWifiPick(errMsg) {
+  LV.scanning = false; clearTimeout(LV.scanTimer);
+  const sel = document.getElementById('wifi-pick');
+  sel.innerHTML = '';
+  const add = (value, text) => { const o = document.createElement('option'); o.value = value; o.textContent = text; sel.appendChild(o); };
+  if (errMsg) add('', errMsg);
+  else if (!LV.scan.length) add('', 'No 2.4 GHz networks found');
+  else LV.scan.forEach(n => add(n.ssid, `${wifiBars(n.rssi)}  ${n.ssid}${n.secure ? '' : '  (open)'}`));
+  add(OTHER_NET, 'Other… (type the name)');
+  if (errMsg || !LV.scan.length) sel.value = OTHER_NET;
+  sel.disabled = false;
+  document.getElementById('wifi-rescan').disabled = false;
+  liveWifiPickChanged();
+}
+function liveWifiPickChanged() {
+  const sel = document.getElementById('wifi-pick'), other = sel.value === OTHER_NET;
+  const ssidEl = document.getElementById('wifi-ssid'), passEl = document.getElementById('wifi-pass');
+  ssidEl.hidden = !other;
+  const net = (LV.scan || []).find(n => n.ssid === sel.value);
+  const open = !!net && !net.secure;
+  passEl.disabled = open;
+  passEl.placeholder = open ? 'open network: no password' : '';
+  if (other) ssidEl.focus(); else if (net && !open) passEl.focus();
+}
+// Called by liveLine() for "# SCAN: …" lines. Returns true if the line was consumed.
+function liveScanLine(txt) {
+  if (!txt.startsWith('SCAN: ')) return false;
+  if (txt.startsWith('SCAN: net\t')) {
+    const p = txt.split('\t');
+    if (p.length >= 4) (LV.scan = LV.scan || []).push({ rssi: +p[1], secure: p[2] !== 'open', ssid: p.slice(3).join('\t') });
+    return true;
+  }
+  if (txt === 'SCAN: started') { LV.scan = []; return true; }
+  if (txt.startsWith('SCAN: done')) { liveFillWifiPick(); return false; }      // also log "found N"
+  if (txt === 'SCAN: failed') { liveFillWifiPick('Scan failed: press Rescan, or type the name'); return false; }
+  return false;
+}
+
+document.querySelector('#dlg-wifiset form').addEventListener('submit', async e => {
+  const sel = document.getElementById('wifi-pick');
+  const ssidEl = document.getElementById('wifi-ssid'), passEl = document.getElementById('wifi-pass');
+  const ssid = (sel.value === OTHER_NET ? ssidEl.value : sel.value).trim();
+  const pass = passEl.disabled ? '' : passEl.value;
+  passEl.value = '';   // don't keep the password in the page
+  if (e.submitter && e.submitter.value !== 'ok') return;
+  if (!ssid) { addEvent('No network chosen, so nothing was sent', 'var(--hazard)'); return; }
+  if (/[\t\r\n]/.test(ssid + pass)) { addEvent('Network name or password contains a tab/newline', 'var(--hazard)'); return; }
+  if (!passEl.disabled && pass.length < 8) { addEvent('WiFi passwords are at least 8 characters, so nothing was sent', 'var(--hazard)'); return; }
+  if (await liveSend('wifi\t' + ssid + '\t' + pass)) addEvent('Sent network "' + escapeHtml(ssid) + '" to the shoe. Watch for "WIFI: connected … IP …"', 'var(--accent)');
+});
+
+// Send a command to the firmware: c = calibrate, f = next forward axis, t = self-test, i = network info
+async function liveSend(cmd) {
+  if (!LV.connected) { addEvent('Connect the shoe first', 'var(--fg-muted)'); return false; }
+  const bytes = new TextEncoder().encode(cmd + '\n');
+  try {
+    if (LV.transport === 'wifi') {
+      const r = await fetch(`http://${LV.wifiAddr}/cmd?k=${encodeURIComponent(cmd[0])}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error('shoe replied ' + r.status);
+    } else if (LV.transport === 'ble' && LV.bleRx) await LV.bleRx.writeValue(bytes);
+    else if (LV.transport === 'serial' && LV.port && LV.port.writable) {
+      const w = LV.port.writable.getWriter();
+      try { await w.write(bytes); } finally { w.releaseLock(); }
+    } else return false;
+    return true;
+  } catch (e) { addEvent('Send failed: ' + escapeHtml(e.message || e), 'var(--hazard)'); return false; }
+}
+async function liveCalibrate() {
+  if (await liveSend('c')) { LV.tare = null; addEvent('Calibrating: stand still, foot flat, for 3 s…', 'var(--accent)'); }
+}
+async function liveReadLoop() {
+  const dec = new TextDecoderStream();
+  LV.closed = LV.port.readable.pipeTo(dec.writable).catch(() => {});
+  LV.reader = dec.readable.getReader();
+  let buf = '';
+  try {
+    for (;;) {
+      const { value, done } = await LV.reader.read();
+      if (done) break;
+      buf += value;
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (line) liveLine(line);
+      }
+      if (buf.length > 8192) buf = ''; // garbage with no newline
+    }
+  } catch (e) {
+    addEvent('Serial link lost: ' + escapeHtml(e.message || e), 'var(--hazard)');
+  } finally {
+    try { LV.reader.releaseLock(); } catch (e) {}
+  }
+  await LV.closed;
+  try { await LV.port.close(); } catch (e) {}
+  LV.connected = false; LV.transport = null; LV.port = null; LV.reader = null;
+  addEvent('Shoe disconnected', 'var(--fg-muted)');
+  liveUpdateControls();
+}
+async function liveDisconnect() {
+  if (LV.transport === 'wifi') {
+    try { LV.es.close(); } catch (e) {}
+    LV.es = null; LV.connected = false; LV.transport = null;
+    addEvent('WiFi disconnected', 'var(--fg-muted)'); liveUpdateControls(); return;
+  }
+  if (LV.transport === 'ble') { try { LV.bleDev.gatt.disconnect(); } catch (e) {} return; }
+  if (LV.reader) { try { await LV.reader.cancel(); } catch (e) {} }
+}
+
+// ---- Parsing ----
+function liveLine(line) {
+  LOG_FORCE = 'live';   // whatever tab is open, the shoe's messages belong in the Live log
+  try { liveLineInner(line); } finally { LOG_FORCE = null; }
+}
+function liveLineInner(line) {
+  if (line[0] === '#') { // firmware status / self-test lines
+    const txt = line.replace(/^#\s*/, '');
+    if (liveScanLine(txt)) return;   // WiFi scan results fill the picker, not the event log
+    if (/^FOG: (freeze detected|walking again)/.test(txt)) return;   // logged from the fog field instead (also works in replays)
+    if (txt.replace(/-/g, '').trim()) addEvent('FW: ' + escapeHtml(txt), /FAIL|ERROR|NO ANSWER|WARN/.test(txt) ? 'var(--hazard)' : 'var(--fg-muted)');
+    if (/^CAL: done/.test(txt)) LV.tare = null; // firmware re-calibrated: its angles are the new zero
+    const ip = txt.match(/^WIFI: connected .*?IP (\d+\.\d+\.\d+\.\d+)/);
+    if (ip) { try { localStorage.setItem('shoeAddr', ip[1]); } catch (e) {} } // default for "Connect WiFi"
+    return;
+  }
+  if (line[0] !== '{') return; // e.g. the SparkFun library's own "I2C address found"
+  let d; try { d = JSON.parse(line); } catch (e) { return; }
+  if (typeof d.t !== 'number') return;
+  const wall = performance.now();
+  LV.lastWall = wall; LV.rx.push(wall);
+  while (LV.rx.length && LV.rx[0] < wall - 1000) LV.rx.shift();
+  if (LV.pendingMark) { d.mark = LV.pendingMark; LV.pendingMark = null; }   // bookmark lands on the next sample
+  if (LV.rec) LV.rec.push(d);   // same object as in the Review buffer, so bookmarks added in Review land in the recording too
+  LV.buf.push(d); if (LV.buf.length > LIVE_BUF_MAX) LV.buf.splice(0, LV.buf.length - LIVE_BUF_MAX);
+  if (RP.active) return;   // reviewing/replaying: keep recording, but don't disturb the replay view
+  liveSample(d);
+}
+
+function liveResetStats() {
+  Object.assign(LV, { last: null, hist: [], strikeT: null, toeOffT: null, strides: [], stance: null, fogCount: 0, fogStart: undefined,
+    swingPeak: 0, lastSwingPeak: null, lastMis: null, ml: 50 });
+  copIdx = 0;
+}
+
+function liveSample(d) {
+  if (LV.last && d.t + 1000 < LV.last.t) { addEvent('Board reset detected: live stats cleared', 'var(--warn)'); liveResetStats(); }
+  const q = LV.last, ts = d.t / 1000, stance = d.phase === 'STANCE';
+  const amag = Math.hypot(d.ax || 0, d.ay || 0, d.az || 0);
+  let strike = false, mis = null;
+  if (q) {
+    if (!stance || d.strikes > q.strikes) LV.swingPeak = Math.max(LV.swingPeak, amag); // same window as firmware maxSwingAz
+    if (d.strikes > q.strikes) {
+      strike = true;
+      if (LV.strikeT !== null) {
+        const st = ts - LV.strikeT;
+        if (st > 0.3 && st < 3) {
+          LV.strides.push(st); if (LV.strides.length > 10) LV.strides.shift();
+          if (LV.toeOffT !== null && LV.toeOffT > LV.strikeT) LV.stance = (LV.toeOffT - LV.strikeT) / st * 100;
+        }
+      }
+      LV.strikeT = ts; LV.lastSwingPeak = LV.swingPeak; LV.swingPeak = 0;
+      addEvent(`Heel strike #${d.strikes} · swing peak |a| ${LV.lastSwingPeak.toFixed(2)} m/s²`, LV.side === 'L' ? 'var(--left)' : 'var(--right)');
+    }
+    if (d.missteps > q.missteps) {
+      mis = String(d.misstepType); LV.lastMis = mis;
+      addEvent(`⚠ Misstep: ${escapeHtml(mis)} (total ${d.missteps})`, 'var(--hazard)');
+    }
+    if (d.fog && !q.fog) { LV.fogStart = ts; LV.fogCount = (LV.fogCount || 0) + 1;
+      addEvent(`⚠ Freeze of gait detected (index ${Number(d.fi).toFixed(1)}, episode ${LV.fogCount})`, 'var(--hazard)'); }
+    if (!d.fog && q.fog && LV.fogStart !== undefined) addEvent(`Walking again after a ${(ts - LV.fogStart).toFixed(1)} s freeze`, 'var(--ok)');
+    if (d.alert !== q.alert) addEvent(`Alert level ${d.alert}: ${ALERT_TXT[d.alert] || '?'}`, d.alert >= 2 ? 'var(--hazard)' : 'var(--fg-muted)');
+    if (q.phase === 'STANCE' && !stance) LV.toeOffT = ts;
+  }
+
+  // Centre of pressure and medial/lateral split, only while the foot is loaded
+  const v = [d.heel, d.lat, d.med, d.toe].map(x => Math.max(0, x || 0));
+  const tot = v[0] + v[1] + v[2] + v[3];
+  if (tot > FSR_LOADED) {
+    const S = FSR_LIVE[LV.side];
+    let cx = 0, cy = 0;
+    v.forEach((x, i) => { cx += x * S[i].x; cy += x * S[i].y; });
+    copX[copIdx % COP_LEN] = (cx / tot - 0.5) * 3.3;
+    copY[copIdx % COP_LEN] = (cy / tot - 0.5) * 2.5;
+    copIdx++;
+    const med = v[2] + v[3], lat = v[1];
+    if (med + lat > FSR_LOADED) LV.ml += (med / (med + lat) * 100 - LV.ml) * 0.1;
+  }
+
+  LV.hist.push({ t: ts, stance, strike, mis, heel: v[0], toe: v[3] });
+  while (LV.hist.length && LV.hist[0].t < ts - 6) LV.hist.shift();
+  LV.last = d;
+  if (!LV.tare && !d.cal) liveZero(); // older firmware sends raw angles: zero on the first sample
+}
+
+// ---- Orientation (relative to the moment Zero was pressed) ----
+function eulerToQuat(r, p, y) { // degrees, ZYX — inverse of the firmware's quaternion → roll/pitch/yaw
+  const k = Math.PI / 360;
+  const cr = Math.cos(r * k), sr = Math.sin(r * k), cp = Math.cos(p * k), sp = Math.sin(p * k), cy = Math.cos(y * k), sy = Math.sin(y * k);
+  return { w: cr * cp * cy + sr * sp * sy, x: sr * cp * cy - cr * sp * sy, y: cr * sp * cy + sr * cp * sy, z: cr * cp * sy - sr * sp * cy };
+}
+const qmul = (a, b) => ({ w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z, x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+                          y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w });
+const qconj = a => ({ w: a.w, x: -a.x, y: -a.y, z: -a.z });
+function liveZero() {
+  const d = LV.last; if (!d) return;
+  LV.tare = { roll: d.roll, pitch: d.pitch, yaw: d.yaw, q: eulerToQuat(d.roll, d.pitch, d.yaw) };
+  addEvent(`Orientation zeroed (roll ${d.roll.toFixed(1)}°, pitch ${d.pitch.toFixed(1)}°, yaw ${d.yaw.toFixed(1)}°)`, 'var(--accent)');
+}
+function liveRotateMount() {
+  // Calibrated firmware: change which sensor axis is "forward" on the shoe itself (saved there)
+  if (LV.last && LV.last.cal) { liveSend('f'); return; }
+  LV.mount = (LV.mount + 90) % 360;
+  try { localStorage.setItem('shoeMount', String(LV.mount)); } catch (e) {}
+  addEvent(`3D shoe heading offset ${LV.mount}° (remembered)`, 'var(--fg-muted)');
+}
+const NO_TARE = { roll: 0, pitch: 0, yaw: 0, q: { w: 1, x: 0, y: 0, z: 0 } };
+function liveAngles() {
+  const d = LV.last; if (!d) return null;
+  const T = LV.tare || (d.cal ? NO_TARE : null); if (!T) return null;
+  return { roll: wrap180(d.roll - T.roll), pitch: wrap180(d.pitch - T.pitch), yaw: wrap180(d.yaw - T.yaw) };
+}
+// Shoe rotation for the 3D model, as a three.js quaternion (x toes, y up, z shoe's right).
+// Calibrated firmware already sends foot angles (x fwd, y right, z down);
+// older firmware sends raw sensor angles (z up) that need Zero + mount offset.
+function liveQuat() {
+  const d = LV.last; if (!d) return null;
+  if (d.cal) {
+    let q = eulerToQuat(d.roll, d.pitch, d.yaw);
+    if (LV.tare) { const h = eulerToQuat(0, 0, LV.tare.yaw); q = qmul(qconj(h), qmul(qmul(q, qconj(LV.tare.q)), h)); }
+    return { w: q.w, x: q.x, y: -q.z, z: q.y };   // (fwd, right, down) -> (fwd, up, right)
+  }
+  const T = LV.tare; if (!T) return null;
+  const h = eulerToQuat(0, 0, T.yaw + LV.mount);
+  const q = qmul(qconj(h), qmul(qmul(eulerToQuat(d.roll, d.pitch, d.yaw), qconj(T.q)), h));
+  return { w: q.w, x: q.x, y: q.z, z: -q.y };     // (fwd, left, up) -> (fwd, up, right)
+}
+
+// ---- Controls ----
+function liveToggleSide() {
+  LV.side = LV.side === 'L' ? 'R' : 'L'; copIdx = 0;
+  try { localStorage.setItem('shoeSide', LV.side); } catch (e) {}
+  liveUpdateControls();
+}
+function liveToggleRec() {
+  if (!LV.rec) { LV.rec = []; LV.recStart = new Date(); addEvent('Recording started', 'var(--accent)'); liveUpdateControls(); return; }
+  const rows = LV.rec; LV.rec = null;
+  const csv = buildCsv(LIVE_FIELDS, rows);
+  const p = n => String(n).padStart(2, '0'), s = LV.recStart;
+  const name = `session_${s.getFullYear()}${p(s.getMonth() + 1)}${p(s.getDate())}_${p(s.getHours())}${p(s.getMinutes())}${p(s.getSeconds())}.csv`;
+  liveUpdateControls();
+  liveSaveCsv(name, csv, rows.length);
+}
+
+// ---- Where recordings go: a folder you pick once (Chrome/Edge), else Downloads ----
+// The folder handle is remembered in IndexedDB; the browser may ask once per visit
+// to allow writing to it again.
+const REC_DB = 'shoeRec', REC_STORE = 'kv';
+function recDb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(REC_DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(REC_STORE);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function recGet(k) {
+  try { const db = await recDb(); return await new Promise(res => { const q = db.transaction(REC_STORE).objectStore(REC_STORE).get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); }
+  catch (e) { return undefined; }
+}
+async function recPut(k, v) {
+  try { const db = await recDb(); await new Promise(res => { const tx = db.transaction(REC_STORE, 'readwrite'); tx.objectStore(REC_STORE).put(v, k); tx.oncomplete = tx.onerror = res; }); } catch (e) {}
+}
+let recDir = null;
+recGet('dir').then(h => { if (h) { recDir = h; liveUpdateFolderBtn(); } });
+function liveUpdateFolderBtn() {
+  const b = document.getElementById('btn-folder'); if (!b) return;
+  if (!window.showDirectoryPicker) { b.hidden = true; return; }
+  b.textContent = recDir ? `📁 ${recDir.name}` : '📁 Folder';
+  b.title = recDir ? `Recordings are saved in "${recDir.name}". Click to choose another folder.` : 'Choose the folder recordings are saved in (e.g. shoe code\\sessions)';
+}
+async function livePickFolder() {
+  if (!window.showDirectoryPicker) { addEvent('This browser saves recordings to Downloads only', 'var(--warn)'); return null; }
+  try {
+    const h = await window.showDirectoryPicker({ id: 'shoe-sessions', mode: 'readwrite', startIn: recDir || 'documents' });
+    recDir = h; await recPut('dir', h); liveUpdateFolderBtn();
+    addEvent(`Recordings will be saved in "${h.name}"`, 'var(--ok)');
+    return h;
+  } catch (e) { return null; }   // cancelled
+}
+async function recWritable(h) {
+  const o = { mode: 'readwrite' };
+  if (await h.queryPermission(o) === 'granted') return true;
+  return await h.requestPermission(o) === 'granted';
+}
+async function liveSaveCsv(name, csv, n) {
+  const info = `${n} rows (${(n / 20).toFixed(0)} s)`;
+  if (window.showDirectoryPicker) {
+    try {
+      let dir = recDir;
+      if (dir && !(await recWritable(dir))) dir = null;
+      if (!dir) dir = await livePickFolder();
+      if (dir) {
+        const f = await dir.getFileHandle(name, { create: true });
+        const w = await f.createWritable(); await w.write(csv); await w.close();
+        addEvent(`Saved ${info} → ${dir.name}\\${name}`, 'var(--ok)');
+        return;
+      }
+    } catch (e) { addEvent(`Couldn't write to the folder (${e.message}); downloading instead`, 'var(--warn)'); }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  addEvent(`Saved ${info} → Downloads\\${name}`, 'var(--ok)');
+}
+// ════════════════════════════════════════════════════════════════
+// Replay: play back a saved session CSV, or the live buffer ("Review"),
+// through the same live view, with pause / seek / step / speed.
+// Seeking re-processes rows silently from the start (stats like stride
+// times depend on history), which takes milliseconds even for 20 min.
+// ════════════════════════════════════════════════════════════════
+var RP = { active: false, fromLive: false, name: '', rows: [], rt: [], i: 0, pos: 0, dur: 0,
+  playing: false, speed: 1, marks: [], silent: false, feeding: false };
+
+function fmtClock(s, tenths) {
+  s = Math.max(0, s || 0);
+  const m = Math.floor(s / 60), r = s - m * 60;
+  return m + ':' + (tenths ? r.toFixed(1).padStart(4, '0') : String(Math.floor(r)).padStart(2, '0'));
+}
+
+// Session clock for each row: firmware t (ms) with resets and long gaps squashed
+function replayTimeline(rows) {
+  const rt = new Array(rows.length);
+  let acc = 0;
+  for (let i = 0; i < rows.length; i++) {
+    if (i) { const dt = (rows[i].t - rows[i - 1].t) / 1000; acc += (dt > 0 && dt <= 10) ? dt : 0.05; }
+    rt[i] = acc;
+  }
+  return rt;
+}
+
+// ════════════════════════════════════════════════════════════════
+// Demo playback (Healthy / Parkinson's): the same transport bar drives the
+// built-in PhysioNet recordings. Recording position = (t − frozenT) mod
+// duration, so seeking shifts frozenT, and speed scales the frame time.
+// ════════════════════════════════════════════════════════════════
+var DM = { speed: 1, renderOnce: false, marks: { healthy: [], pd: [] }, loops: { healthy: null, pd: null }, strikes: {} };
+const isDemo = () => gaitMode !== 'live' && !RP.active;
+const demoDur = () => rec().n / rec().hz;
+function demoPos() { const d = demoDur(); let x = (t - frozenT) % d; if (x < 0) x += d; return x; }
+function demoLoop() { return DM.loops[gaitMode] || (DM.loops[gaitMode] = { a: null, b: null, on: false }); }
+function demoMarks() { return DM.marks[gaitMode] || (DM.marks[gaitMode] = []); }
+function demoStrikes() {   // left heel strikes in the recording (phase wraps from ~1 back to 0)
+  if (DM.strikes[gaitMode]) return DM.strikes[gaitMode];
+  const R = rec(), out = [];
+  for (let i = 1; i < R.n; i++) if (R.ph[i * 2] < R.ph[(i - 1) * 2] - 500) out.push({ t: i / R.hz });
+  return (DM.strikes[gaitMode] = out);
+}
+function demoResetStats() {
+  const mt = rec().meta.meanTot;
+  G.emaL = mt[0]; G.emaR = mt[1]; G.accL = 0; G.accR = 0; G.splits = []; G.strides = [];
+  G.lastHS = { L: null, R: null }; G.lastTO = { L: 0, R: 0 }; G.stance = { L: null, R: null };
+  lastStepL = lastStepR = -1; swimHistory.length = 0; copIdx = 0; waveIdx = 0; jvPeak.lk = jvPeak.rk = 0;
+}
+function demoSeek(target) {
+  const d = demoDur();
+  target = Math.max(0, Math.min(d - 1 / rec().hz, +target || 0));
+  frozenT = t - target;
+  demoResetStats();
+  DM.renderOnce = true;   // redraw even while paused
+  demoUpdateBar();
+}
+function demoToggle(force) {
+  running = typeof force === 'boolean' ? force : !running;
+  document.getElementById('live-dot').style.animationPlayState = running ? 'running' : 'paused';
+  document.getElementById('rp-play').textContent = running ? '⏸' : '▶';
+}
+function demoStep(n) { demoToggle(false); demoSeek(demoPos() + n / rec().hz); }
+function demoUpdateBar() {
+  const p = demoPos(), d = demoDur();
+  document.getElementById('rp-seek').value = Math.round(p / d * 1000);
+  document.getElementById('rp-time').textContent = `${fmtClock(p, true)} / ${fmtClock(d)}`;
+}
+function demoLoopCheck() {
+  const L = demoLoop();
+  if (!L.on || L.a === null || L.b === null) return;
+  const p = demoPos();
+  if (p >= L.b || p < L.a - 0.05) demoSeek(L.a);
+}
+// A built-in recording as shoe-style rows (left foot), so Compare can use it
+function demoAsRows(mode) {
+  const R = REC[mode], rows = [];
+  let strikes = 0;
+  for (let i = 0; i < R.n; i++) {
+    const ph = R.ph[i * 2] / 1000;
+    if (i && R.ph[i * 2] < R.ph[(i - 1) * 2] - 500) strikes++;
+    rows.push({ t: Math.round(i * 1000 / R.hz), heel: R.f[i * 8] * 40, lat: R.f[i * 8 + 2] * 40, med: R.f[i * 8 + 3] * 40, toe: 0,
+      ax: 0, ay: 0, az: 0, phase: ph < 0.62 ? 'STANCE' : 'SWING', strikes, missteps: 0, misstepType: 'NONE', mark: '' });
+  }
+  return rows;
+}
+
+// ---- Transport helpers shared by shoe replays and the demo ----
+const tPos = () => RP.active ? RP.pos : demoPos();
+const tDur = () => RP.active ? RP.dur : demoDur();
+const tLoop = () => RP.active ? RP.loop : demoLoop();
+function transportNudge(s) { replaySeek(tPos() + s); }
+function transportSetSpeed(v) {
+  RP.speed = DM.speed = v;
+  document.getElementById('rp-speed').value = String(v);
+}
+function transportPause() { if (RP.active) { if (RP.playing) replayToggle(false); } else if (isDemo()) demoToggle(false); }
+// Show the bar for a shoe replay or a demo, with the right buttons
+function transportConfigure() {
+  const demo = isDemo(), bar = document.getElementById('replay-bar');
+  bar.hidden = !(RP.active || demo);
+  document.getElementById('live-ctrls').hidden = gaitMode !== 'live' || SRC !== 'live';   // shoe buttons only on the Live shoe tab
+  document.querySelectorAll('#replay-bar .rp-shoe').forEach(b => { b.hidden = demo; });
+  document.getElementById('rp-close').hidden = demo || !!RP.dataset;   // datasets: switch tabs instead
+  document.getElementById('rp-compare').title = demo ? "Compare the Healthy and Parkinson's recordings side by side" : 'Compare this session with another, side by side';
+  if (demo) {
+    const m = rec().meta;
+    document.getElementById('rp-name').textContent = '🎬 Demo · ' + m.label;
+    document.getElementById('rp-name').title = m.file + ' (PhysioNet gaitpdb)';
+    document.getElementById('rp-play').textContent = running ? '⏸' : '▶';
+    loopUpdateButtons(); demoUpdateBar();
+  }
+  updateRunBtn();
+  bodyViewUpdate();
+  requestAnimationFrame(replayDrawTrack);
+}
+
+// ════════════════════════════════════════════════════════════════
+// Dataset tabs: Live shoe | PhysioNet (built-in demo) | public datasets.
+// Public datasets are converted by tools/convert_datasets.py into the same
+// CSV format as a shoe recording, listed in datasets/manifest.json, and
+// played through the replay view (all transport / bookmark / validate tools).
+// ════════════════════════════════════════════════════════════════
+var SRC = 'physionet', DSM = null;
+const DS_SEL = {};
+const DS_DEFAULT = { daphnet: 'S02R01' };   // short run with several clinician-annotated freezes
+const DS_PHYSIONET = {
+  title: "PhysioNet · Gait in Parkinson's Disease (gaitpdb)",
+  description: "Vertical ground-reaction force from 8 insole sensors per foot (100 Hz), people with Parkinson's and healthy controls walking at their usual pace. Built into this page.",
+  has: { pressure: 'recorded (8 sensors per foot, grouped into the 4 shoe sites)', imu: 'not recorded: the body and joint motion are simulated', steps: 'from the recorded foot contact', events: 'Simulate FoG is a simulation' },
+  license: 'Open Data Commons Attribution License v1.0',
+  source: 'https://physionet.org/content/gaitpdb/1.0.0/',
+  citation: "Goldberger A. L. et al., PhysioBank, PhysioToolkit, and PhysioNet. Circulation 101(23):e215–e220, 2000. " +
+            "Recordings 'Ga…': Yogev G. et al., Dual tasking, gait rhythmicity, and Parkinson's disease. Eur J Neurosci 22(5):1248–1256, 2005."
+};
+const DS_SERVE_HINT = 'Dataset tabs need the page served, not opened as a file: in the shoe code folder run "python -m http.server 8765", then open http://localhost:8765/Smart_Stability_Dashboard_Live.html';
+fetch('datasets/manifest.json').then(r => r.ok ? r.json() : null).then(m => { DSM = m; dsUpdateTabs(); })
+  .catch(() => { if (location.protocol === 'file:') addEvent(DS_SERVE_HINT, 'var(--warn)'); });
+
+function dsInfo(set) { return set === 'physionet' ? DS_PHYSIONET : DSM && DSM.datasets && DSM.datasets[set]; }
+function dsUpdateTabs() {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.src === SRC));
+  renderEventLog();   // each tab has its own event log
+  const pick = document.getElementById('ds-pick'), info = document.getElementById('ds-info');
+  info.hidden = SRC === 'live';
+  let opts = null, val = null;
+  if (SRC === 'physionet') {
+    opts = [['healthy', 'Healthy control'], ['pd', "Parkinson's"]]; val = gaitMode === 'live' ? 'pd' : gaitMode;
+  } else if (SRC !== 'live') {
+    const d = dsInfo(SRC);
+    if (d && d.recordings && d.recordings.length) {
+      opts = d.recordings.map(r => [r.id, `${r.id} · ${r.label} · ${r.seconds !== undefined ? r.seconds + ' s' : r.minutes + ' min'}` +
+        (r.expertFog !== undefined ? ` · ${r.expertFog} FoG` : '') + (r.insole === false ? ' · no insole' : '')]);
+      val = DS_SEL[SRC] || DS_DEFAULT[SRC] || d.default || d.recordings[0].id;
+    }
+  }
+  pick.hidden = !opts;
+  if (opts) {
+    const html = opts.map(([v, l]) => `<option value="${escapeHtml(v)}">${escapeHtml(l)}</option>`).join('');
+    if (pick.dataset.src !== SRC || pick.innerHTML.length !== html.length) { pick.innerHTML = html; pick.dataset.src = SRC; }
+    pick.value = val;
+  }
+}
+function setSource(src) {
+  if (src === 'weargait' && DSM && !(dsInfo('weargait') && dsInfo('weargait').recordings && dsInfo('weargait').recordings.length)) { dsInfoOpen('weargait'); return; }
+  if (src !== 'live' && src !== 'physionet' && !dsInfo(src)) { addEvent(DS_SERVE_HINT, 'var(--warn)'); dsInfoOpen(src); return; }
+  if (src === SRC && src !== 'live' && src !== 'physionet' && RP.active) return;
+  if (RP.active && RP.dirty && !confirm('You have unsaved bookmarks in this replay. Switch anyway?')) return;
+  if (RP.active) { RP.dirty = false; replayClose(); }
+  SRC = src;
+  if (src === 'live') { setMode('live'); liveApplyLabels(); }
+  else if (src === 'physionet') setMode(gaitMode !== 'live' ? gaitMode : 'pd');
+  else { dsUpdateTabs(); dsLoad(src, DS_SEL[src] || DS_DEFAULT[src] || dsInfo(src).default || dsInfo(src).recordings[0].id); }
+}
+function dsPick(v) {
+  if (SRC === 'physionet') { setMode(v); return; }
+  if (RP.active && RP.dirty && !confirm('You have unsaved bookmarks in this replay. Switch recording anyway?')) { dsUpdateTabs(); return; }
+  if (RP.active) RP.dirty = false;
+  dsLoad(SRC, v);
+}
+async function dsLoad(set, id) {
+  const d = dsInfo(set), r = d && d.recordings.find(x => x.id === id);
+  if (!r) return;
+  addEvent(`Loading ${escapeHtml(d.short)} ${escapeHtml(r.id)}…`, 'var(--fg-muted)');
+  let p;
+  try {
+    const res = await fetch(r.file);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    p = parseSessionCsv(await res.text());
+  } catch (e) { addEvent(`Couldn't load ${escapeHtml(r.file)}: ${escapeHtml(e.message)}`, 'var(--warn)'); return; }
+  if (SRC !== set) return;   // user switched tabs while loading
+  if (RP.active) { RP.dirty = false; replayClose(); }
+  DS_SEL[set] = id;
+  replayStart(p.rows, `${d.short} · ${r.id}`, false, p.head, null);
+  RP.dataset = set; RP.noFsr = !(d.has && d.has.pressure) || r.insole === false;
+  document.getElementById('rp-name').textContent = '📊 ' + d.short + ' · ' + r.id;
+  document.getElementById('rp-name').title = `${d.title}: ${r.label}`;
+  transportConfigure(); dsUpdateTabs();
+  bodyViewUpdate();
+  if (set === 'weargait') {
+    const who = [r.group === 'PD' ? "Parkinson's" : 'Control', r.age && r.age !== '-' ? `age ${r.age}` : '', r.sex && r.sex !== '-' ? r.sex.toLowerCase() : '',
+      r.fogItem !== null && r.fogItem !== undefined ? `MDS-UPDRS freezing item ${r.fogItem}/4` : ''].filter(Boolean).join(', ');
+    addEvent(`${escapeHtml(d.short)} ${escapeHtml(r.id)}: ${escapeHtml(who)} · ${escapeHtml(r.label.split(' · ').pop())}` +
+      `${r.insole ? '' : ' · no insole in this recording (foot map empty)'} · ${r.detectedFog} FoG flags from the shoe's detector · 🔖 = task phases from video`, 'var(--accent)');
+  }
+  if (r.expertFog !== undefined)
+    addEvent(`${escapeHtml(d.short)} ${escapeHtml(r.id)}: ${r.expertFog} freezes annotated by clinicians (🔖 bookmarks) · ${r.detectedFog} found by the reference detector (⚠ FOG). Try 📊 Validate.`, 'var(--accent)');
+}
+function dsInfoOpen(set) {
+  set = set || SRC;
+  const d = dsInfo(set);
+  document.getElementById('ds-title').textContent = d ? d.title : 'Dataset';
+  let html = '';
+  if (!d) html = `<p><b>The dataset list couldn't be loaded.</b> This page is opened ${location.protocol === 'file:' ? 'as a file' : 'from ' + escapeHtml(location.host)}, and browsers only let a page load its data files when it's served.</p>
+    <ol><li>Open PowerShell in the <code>shoe code</code> folder and run <code>python -m http.server 8765</code></li>
+    <li>Open <code>http://localhost:8765/Smart_Stability_Dashboard_Live.html</code> in Chrome or Edge</li></ol>`;
+  else {
+    html += `<p>${escapeHtml(d.description)}</p><dl>`;
+    if (d.has) Object.entries({ pressure: 'Pressure', imu: 'Motion (IMU)', steps: 'Steps', events: 'Events' })
+      .forEach(([k, n]) => { const v = d.has[k]; html += `<dt>${n}</dt><dd>${v === false ? 'not in this dataset (shown as 0)' : escapeHtml(String(v))}</dd>`; });
+    html += `<dt>License</dt><dd>${escapeHtml(d.license)}</dd>`;
+    html += `<dt>Source</dt><dd><a href="${escapeHtml(d.source)}" target="_blank" rel="noopener">${escapeHtml(d.source)}</a></dd>`;
+    html += `<dt>Cite</dt><dd>${escapeHtml(d.citation)}</dd></dl>`;
+    if (set === 'weargait' && !(d.recordings && d.recordings.length)) {
+      html += `<p style="margin-top:10px"><b>Not downloaded yet.</b> ${escapeHtml(d.status || '')}</p><ol>
+        <li>Register a free account at synapse.org (you accept Synapse's terms yourself), then sign in.</li>
+        <li>Open <b>Files → Version 1 (Cross-sectional)</b> and download:
+          <ul><li><b>PD PARTICIPANTS → CSV files:</b> <code>NLS002_SelfPace.csv</code>, <code>NLS002_HurriedPace.csv</code>, <code>NLS002_TUG.csv</code></li>
+          <li><b>CONTROL PARTICIPANTS → CSV files:</b> <code>HC100_SelfPace.csv</code>, <code>HC100_HurriedPace.csv</code>, <code>HC100_TUG.csv</code></li>
+          <li><b>Version 1 folder:</b> <code>PD - Demographic+Clinical - datasetV1.csv</code> and <code>CONTROLS - Demographic+Clinical - datasetV1.csv</code></li></ul></li>
+        <li>Put all 8 files in <code>shoe code\\datasets\\raw\\weargait\\</code>.</li>
+        <li>Tell Claude, which then writes the converter and adds them to this tab.</li></ol>`;
+    }
+  }
+  document.getElementById('ds-body').innerHTML = html;
+  document.getElementById('dlg-ds').showModal();
+}
+
+// Strikes and missteps found in a recording (counter increments; firmware resets ignored)
+function sessionEvents(rows, rt) {
+  const strikes = [], mis = [], fog = [];
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i].t < rows[i - 1].t) continue;
+    if (rows[i].strikes > rows[i - 1].strikes) strikes.push({ t: rt[i], i });
+    if (rows[i].missteps > rows[i - 1].missteps) mis.push({ t: rt[i], i, type: String(rows[i].misstepType || '?') });
+    if (rows[i].fog && !rows[i - 1].fog) fog.push({ t: rt[i], i, type: 'FOG' });   // freeze episode onset
+  }
+  return { strikes, mis, fog, events: [...mis, ...fog].sort((a, b) => a.t - b.t) };
+}
+function replayBookmarks() {
+  const out = [];
+  RP.rows.forEach((r, i) => { if (r.mark) out.push({ t: RP.rt[i], i, label: String(r.mark) }); });
+  return out;
+}
+
+function replayStart(rows, name, fromLive, head, handle) {
+  if (rows.length < 2) { addEvent('Nothing to replay: the recording has fewer than 2 rows', 'var(--warn)'); return; }
+  if (gaitMode !== 'live') setMode('live', true);
+  if (!running) { running = true; }
+  head = (head && head.length ? head.slice() : LIVE_FIELDS.slice());
+  if (!head.includes('mark')) head.push('mark');
+  Object.assign(RP, { active: true, fromLive, name, rows, head, handle: handle || null, dataset: null, noFsr: false, rt: replayTimeline(rows), i: 0, pos: 0,
+    playing: false, dirty: false, loop: { a: null, b: null, on: false } });
+  RP.dur = RP.rt[RP.rt.length - 1];
+  const ev = sessionEvents(rows, RP.rt);
+  RP.marks = ev.events; RP.strikeT = ev.strikes;   // missteps + freeze onsets (red ticks, Validate)
+  loopUpdateButtons(); replayUpdateSaveBtn();
+  document.getElementById('rp-name').textContent = (fromLive ? '⏪ ' : '📂 ') + name;
+  document.getElementById('rp-name').title = name;
+  document.getElementById('rp-close').textContent = fromLive ? '● Back to live' : '✕ Close';
+  document.getElementById('replay-bar').hidden = false;
+  updateRunBtn();
+  const nb = replayBookmarks().length;
+  addEvent(`${fromLive ? 'Review' : 'Replay'}: ${escapeHtml(name)} · ${fmtClock(RP.dur)} · ${RP.strikeT.length} strikes · ${RP.marks.length} missteps · ${nb} bookmarks. Space = play/pause, ←/→ = 5 s, , / . = one sample, M = bookmark`, 'var(--accent)');
+  requestAnimationFrame(replayDrawTrack);
+  transportConfigure();
+  replaySeek(fromLive ? Math.max(0, RP.dur - 10) : 0);   // review starts 10 s before "now"
+  if (!fromLive) replayToggle(true);
+  liveUpdateControls();
+}
+
+// Feed rows up to session time `target` (forward only)
+function replayFeed(target, silent) {
+  RP.silent = !!silent; RP.feeding = true;
+  try {
+    while (RP.i < RP.rows.length && RP.rt[RP.i] <= target + 1e-9) {
+      if (!silent) RP.pos = RP.rt[RP.i];   // event-log timestamps show the row's own time
+      liveSample(RP.rows[RP.i++]);
+    }
+  } finally { RP.silent = false; RP.feeding = false; }
+}
+
+function replaySeek(target, fromSlider) {
+  if (!RP.active) { if (isDemo()) demoSeek(target); return; }
+  target = Math.max(0, Math.min(RP.dur, +target || 0));
+  if (target < RP.pos || RP.i === 0) {           // backwards: rebuild state from the start
+    liveResetStats(); LV.tare = null; swimHistory.length = 0; RP.i = 0;
+  }
+  replayFeed(target, true);
+  RP.pos = target;
+  if (RP.pos >= RP.dur && RP.playing) replayToggle(false);
+  replayUpdateBar(fromSlider);
+}
+
+function replayStep(n) {
+  if (!RP.active) { if (isDemo()) demoStep(n); return; }
+  if (RP.playing) replayToggle(false);
+  if (n > 0) { if (RP.i < RP.rows.length) replaySeek(RP.rt[RP.i]); }
+  else { const k = Math.max(0, RP.i - 2); replaySeek(RP.rt[k]); }   // RP.i-1 is the row on screen
+}
+
+function replayJumpMark(dir) { replayJumpList(RP.marks, dir, 'misstep'); }
+
+function replayToggle(force) {
+  if (!RP.active) { if (isDemo()) demoToggle(force); return; }
+  RP.playing = typeof force === 'boolean' ? force : !RP.playing;
+  RP.lastTick = performance.now();
+  if (RP.playing && RP.pos >= RP.dur - 0.01) replaySeek(0);   // at the end: play from the start
+  document.getElementById('rp-play').textContent = RP.playing ? '⏸' : '▶';
+}
+
+function replayTick() {
+  const now = performance.now();
+  LV.lastWall = now;   // the view isn't "stale" while replaying
+  // Own wall clock (not the frame loop's capped dt), so replay keeps real speed on slow frames
+  const dt = RP.lastTick ? Math.min(1, (now - RP.lastTick) / 1000) : 0;
+  RP.lastTick = now;
+  if (!RP.playing) return;
+  const L = RP.loop, looping = L.on && L.a !== null && L.b !== null && L.b > L.a;
+  if (looping && (RP.pos < L.a - 0.01 || RP.pos > L.b)) replaySeek(L.a);   // started outside the loop
+  let target = Math.min(RP.dur, RP.pos + dt * RP.speed);
+  if (looping && target >= L.b) { replayFeed(L.b, false); replaySeek(L.a); replayUpdateBar(); return; }
+  replayFeed(target, false);
+  RP.pos = target;
+  if (RP.pos >= RP.dur) { replayToggle(false); addEvent('End of recording', 'var(--fg-muted)'); }
+  replayUpdateBar();
+}
+
+function replayUpdateBar(fromSlider) {
+  if (!fromSlider) document.getElementById('rp-seek').value = Math.round(RP.pos / (RP.dur || 1) * 1000);
+  document.getElementById('rp-time').textContent = `${fmtClock(RP.pos, true)} / ${fmtClock(RP.dur)}`;
+}
+
+function replayClose() {
+  if (!RP.active) return;
+  if (RP.dirty && !confirm('You have unsaved bookmarks. Close without saving? (Cancel, then 💾 Save to keep them.)')) return;
+  const wasLive = RP.fromLive;
+  Object.assign(RP, { active: false, playing: false, rows: [], rt: [], marks: [], i: 0, pos: 0 });
+  document.getElementById('replay-bar').hidden = true;
+  // Back to live: rebuild the live stats from the last minute of the live buffer
+  liveResetStats(); LV.tare = null; swimHistory.length = 0;
+  RP.silent = true;
+  try { const from = Math.max(0, LV.buf.length - 1200); for (let i = from; i < LV.buf.length; i++) liveSample(LV.buf[i]); }
+  finally { RP.silent = false; }
+  updateRunBtn(); liveUpdateControls(); transportConfigure();
+  addEvent(wasLive ? 'Back to live' : 'Replay closed', 'var(--fg-muted)');
+}
+
+function replayFromLive() {
+  if (LV.buf.length < 40) { addEvent('Nothing to review yet: connect the shoe and let it stream a few seconds', 'var(--fg-muted)'); return; }
+  const rows = LV.buf.slice();
+  replayStart(rows, `last ${fmtClock(rows.length / 20)} of live data`, true);
+}
+
+// ---- Scrub-bar track: heel strikes, missteps, bookmarks, A–B region ----
+function replayDrawTrack() {
+  if (!RP.active && !isDemo()) return;
+  const cv = document.getElementById('rp-canvas'), W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const dur = tDur(), pad = 8, x = tt => pad + tt / (dur || 1) * (W - 2 * pad);   // matches the slider thumb's travel
+  const L = tLoop(), strikes = RP.active ? RP.strikeT : demoStrikes(), misses = RP.active ? RP.marks : [];
+  const bms = RP.active ? replayBookmarks() : demoMarks();
+  if (L.a !== null) {
+    const xb = L.b !== null ? x(L.b) : x(L.a) + 2;
+    g.globalAlpha = L.on ? .35 : .18; g.fillStyle = getCSS('--hazard'); g.fillRect(x(L.a), 0, Math.max(2, xb - x(L.a)), H);
+    g.globalAlpha = L.on ? 1 : .5; g.fillRect(x(L.a), H - 3, Math.max(2, xb - x(L.a)), 3);   // solid bar below the slider
+    g.fillRect(x(L.a) - 1, 0, 2, H); if (L.b !== null) g.fillRect(xb - 1, 0, 2, H);            // A and B edges
+    g.globalAlpha = 1;
+  }
+  g.fillStyle = getCSS('--fg-muted'); g.globalAlpha = .55;
+  strikes.forEach(s => g.fillRect(Math.round(x(s.t)), H - 5, 1, 5));
+  g.globalAlpha = 1; g.fillStyle = getCSS('--danger');
+  misses.forEach(m => g.fillRect(Math.round(x(m.t)) - 1, 0, 2, H));
+  g.fillStyle = getCSS('--left');
+  bms.forEach(b => {
+    const bx = Math.round(x(b.t));
+    g.fillRect(bx - 1, 0, 2, H);
+    g.beginPath(); g.moveTo(bx - 5, 0); g.lineTo(bx + 5, 0); g.lineTo(bx, 6); g.fill();
+  });
+}
+window.addEventListener('resize', () => requestAnimationFrame(replayDrawTrack));
+
+// ---- Bookmarks ----
+function bookmarkAdd(askLabel) {
+  let label = 'mark';
+  if (askLabel) {
+    const s = prompt('Bookmark label (e.g. stumble, slip, trip, turn, stop):', isDemo() ? 'shuffling' : 'stumble');
+    if (s === null) return;
+    label = s.replace(/[\r\n]/g, ' ').trim().slice(0, 40) || 'mark';
+  }
+  if (isDemo()) {   // demo bookmarks live in memory (the recording is built in)
+    const p = demoPos(); demoMarks().push({ t: p, label }); demoMarks().sort((a, b) => a.t - b.t);
+    addEvent(`🔖 Bookmark "${escapeHtml(label)}" at ${fmtClock(p, true)} (demo)`, 'var(--left)');
+    replayDrawTrack();
+    return;
+  }
+  if (gaitMode !== 'live') return;
+  if (RP.active) {
+    const i = Math.max(0, RP.i - 1), r = RP.rows[i];
+    r.mark = label;
+    const inRecording = RP.fromLive && LV.rec && LV.rec.includes(r);
+    if (!inRecording) RP.dirty = true;
+    addEvent(`🔖 Bookmark "${escapeHtml(label)}" at ${fmtClock(RP.rt[i], true)}${inRecording ? ' (added to the running recording)' : ''}`, 'var(--left)');
+    replayUpdateSaveBtn(); replayDrawTrack();
+    return;
+  }
+  if (!LV.connected) { addEvent('Connect the shoe, or open a recording, to add bookmarks', 'var(--fg-muted)'); return; }
+  LV.pendingMark = label;
+  addEvent(`🔖 Bookmark "${escapeHtml(label)}"${LV.rec ? ` at REC ${fmtClock(LV.rec.length / 20, true)}` : ' (not recording: only kept for ⏪ Review)'}`, 'var(--left)');
+}
+function bookmarkDeleteNearest() {
+  if (isDemo()) {
+    const ms = demoMarks(), p = demoPos();
+    let k = -1, best = 1.0001;
+    ms.forEach((b, i) => { const d = Math.abs(b.t - p); if (d <= best) { best = d; k = i; } });
+    if (k < 0) { addEvent('No bookmark within 1 s to delete', 'var(--fg-muted)'); return; }
+    const [b] = ms.splice(k, 1);
+    addEvent(`Bookmark "${escapeHtml(b.label)}" at ${fmtClock(b.t, true)} removed`, 'var(--fg-muted)');
+    replayDrawTrack();
+    return;
+  }
+  if (!RP.active) return;
+  const b = replayBookmarks().map(x => ({ ...x, d: Math.abs(x.t - RP.pos) })).filter(x => x.d <= 1).sort((p, q) => p.d - q.d)[0];
+  if (!b) { addEvent('No bookmark within 1 s to delete', 'var(--fg-muted)'); return; }
+  const r = RP.rows[b.i]; delete r.mark; r.mark = '';
+  if (!(RP.fromLive && LV.rec && LV.rec.includes(r))) RP.dirty = true;
+  addEvent(`Bookmark "${escapeHtml(b.label)}" at ${fmtClock(b.t, true)} removed`, 'var(--fg-muted)');
+  replayUpdateSaveBtn(); replayDrawTrack();
+}
+function replayJumpList(list, dir, what) {
+  if (!RP.active && !isDemo()) return;
+  if (!list.length) { addEvent(`No ${what}s in this recording`, 'var(--fg-muted)'); return; }
+  const lead = 1.5, pos = tPos();   // land a moment before, so you can watch it happen
+  const m = dir > 0 ? list.find(x => x.t - lead > pos + 0.05) : [...list].reverse().find(x => x.t - lead < pos - 0.3);
+  if (!m) { addEvent(dir > 0 ? `No later ${what}` : `No earlier ${what}`, 'var(--fg-muted)'); return; }
+  transportPause();
+  replaySeek(m.t - lead);
+  addEvent(`Jumped to ${escapeHtml(m.type || m.label)} at ${fmtClock(m.t, true)} (press ▶)`, what === 'misstep' ? 'var(--hazard)' : 'var(--left)');
+}
+function replayJumpBookmark(dir) { replayJumpList(RP.active ? replayBookmarks() : demoMarks(), dir, 'bookmark'); }
+function replayUpdateSaveBtn() {
+  const b = document.getElementById('rp-save');
+  b.classList.toggle('dirty', !!RP.dirty);
+  b.textContent = RP.dirty ? '💾 Save*' : '💾 Save';
+}
+function fileStamp() {
+  const p = n => String(n).padStart(2, '0'), s = new Date();
+  return `${s.getFullYear()}${p(s.getMonth() + 1)}${p(s.getDate())}_${p(s.getHours())}${p(s.getMinutes())}${p(s.getSeconds())}`;
+}
+function replayBaseName() { return RP.fromLive ? 'review_' + fileStamp() : RP.name.replace(/(_marked)?\.csv$/i, ''); }
+async function replaySaveMarks() {
+  if (!RP.active) return;
+  const csv = buildCsv(RP.head, RP.rows);
+  if (RP.handle && RP.handle.requestPermission) {
+    try {
+      if (await RP.handle.requestPermission({ mode: 'readwrite' }) === 'granted') {
+        const w = await RP.handle.createWritable(); await w.write(csv); await w.close();
+        RP.dirty = false; replayUpdateSaveBtn();
+        addEvent(`Saved ${replayBookmarks().length} bookmarks into ${escapeHtml(RP.name)}`, 'var(--ok)');
+        return;
+      }
+    } catch (e) { addEvent(`Couldn't write ${escapeHtml(RP.name)} (${escapeHtml(e.message)}); saving a copy instead`, 'var(--warn)'); }
+  }
+  await liveSaveCsv(replayBaseName() + (RP.fromLive ? '' : '_marked') + '.csv', csv, RP.rows.length);
+  RP.dirty = false; replayUpdateSaveBtn();
+}
+
+// ---- A–B loop and clip export ----
+function loopUpdateButtons() {
+  const L = (RP.active ? RP.loop : isDemo() ? demoLoop() : null) || { a: null, b: null, on: false };
+  document.getElementById('rp-a').textContent = L.a === null ? 'A' : 'A ' + fmtClock(L.a, true);
+  document.getElementById('rp-b').textContent = L.b === null ? 'B' : 'B ' + fmtClock(L.b, true);
+  document.getElementById('rp-loop').classList.toggle('on', !!L.on);
+}
+function loopSet(w) {
+  if (!RP.active && !isDemo()) return;
+  const L = tLoop(); L[w] = tPos();
+  if (L.a !== null && L.b !== null) {
+    if (L.b < L.a) [L.a, L.b] = [L.b, L.a];
+    if (L.b - L.a < 0.1) L.b = Math.min(tDur(), L.a + 0.1);
+    L.on = true;
+    addEvent(`Loop ${fmtClock(L.a, true)} – ${fmtClock(L.b, true)} on. Tip: slow it to 0.25× to study one stride`, 'var(--accent)');
+  }
+  loopUpdateButtons(); replayDrawTrack();
+}
+function loopToggle(ev) {
+  if (!RP.active && !isDemo()) return;
+  const L = tLoop();
+  if (ev && ev.shiftKey) { L.a = L.b = null; L.on = false; addEvent('Loop cleared', 'var(--fg-muted)'); }
+  else if (L.a === null || L.b === null) { addEvent('Set the loop first: A at the start, B at the end', 'var(--fg-muted)'); return; }
+  else L.on = !L.on;
+  loopUpdateButtons(); replayDrawTrack();
+}
+async function clipExport() {
+  if (!RP.active) return;
+  const L = RP.loop;
+  if (L.a === null || L.b === null) { addEvent('Set A and B around the section you want, then ✂ Clip', 'var(--fg-muted)'); return; }
+  const rows = RP.rows.filter((r, i) => RP.rt[i] >= L.a - 1e-9 && RP.rt[i] <= L.b + 1e-9);
+  const tag = t => fmtClock(t).replace(':', 'm') + 's';
+  await liveSaveCsv(`${replayBaseName()}_clip_${tag(L.a)}-${tag(L.b)}.csv`, buildCsv(RP.head, rows), rows.length);
+}
+
+// ---- Validation: your bookmarks vs the shoe's misstep detections ----
+let VAL = { rows: [] };
+function validateOpen() {
+  if (!RP.active) return;
+  const vf = document.getElementById('val-filter');   // WearGait bookmarks include task phases: count only clinical/freeze ones
+  if (RP.dataset === 'weargait' && !vf.value) vf.value = 'clinical|freez';
+  else if (RP.dataset !== 'weargait' && vf.value === 'clinical|freez') vf.value = '';
+  document.getElementById('dlg-validate').showModal();
+  validateRender();
+}
+function validateRender() {
+  const tol = +document.getElementById('val-tol').value;
+  const fs = document.getElementById('val-filter').value.trim();
+  let re = null;
+  if (fs) { try { re = new RegExp(fs, 'i'); } catch (e) { re = { test: s => s.toLowerCase().includes(fs.toLowerCase()) }; } }
+  const allB = replayBookmarks(), bms = allB.filter(b => !re || re.test(b.label)), dets = RP.marks;
+  const { rows, hit, miss, extra } = matchEvents(bms, dets, tol);
+  VAL = { rows, bms, dets, tol };
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  const dsv = !!RP.dataset, BM = dsv ? 'clinician annotations' : 'bookmarks', DT = dsv ? 'detector flags' : 'shoe detections';
+  document.querySelector('#dlg-validate h3').textContent = dsv ? "Clinicians' annotations vs the reference detector" : "Your bookmarks vs the shoe's detections";
+  document.getElementById('val-summary').innerHTML =
+    `${bms.length} ${BM}${allB.length !== bms.length ? ` (of ${allB.length})` : ''} · ${dets.length} ${DT} · ` +
+    `<span class="hit">✔ ${hit} caught</span> · <span class="miss">✖ ${miss} missed</span> · <span class="extra">⚠ ${extra} extra</span>` +
+    ` · sensitivity ${pct(hit, bms.length)} (${BM} caught) · precision ${pct(hit, dets.length)} (${DT} that matched)`;
+  const ST = { hit: '<span class="hit">✔ caught</span>', miss: '<span class="miss">✖ missed</span>', extra: '<span class="extra">⚠ extra</span>' };
+  document.getElementById('val-table').innerHTML =
+    '<tr><th>Result</th><th>Your bookmark</th><th>at</th><th>Shoe detection</th><th>at</th><th>Δt</th></tr>' +
+    (rows.length ? rows.map((r, k) => `<tr class="go" onclick="validateGo(${k})"><td>${ST[r.st]}</td>` +
+      `<td>${r.b ? escapeHtml(r.b.label) : ''}</td><td>${r.b ? fmtClock(r.b.t, true) : ''}</td>` +
+      `<td>${r.d ? escapeHtml(r.d.type) : ''}</td><td>${r.d ? fmtClock(r.d.t, true) : ''}</td>` +
+      `<td>${r.dt !== undefined ? (r.dt >= 0 ? '+' : '') + r.dt.toFixed(2) + ' s' : ''}</td></tr>`).join('')
+      : '<tr><td colspan="6">No bookmarks or detections yet. Press 🔖 / M at each real stumble while walking or replaying.</td></tr>');
+  validateDrawChart();
+}
+// Greedy nearest-first matching of bookmarks to detections within ±tol s, each used once
+function matchEvents(bms, dets, tol) {
+  const pairs = [];
+  bms.forEach((b, bi) => dets.forEach((d, di) => { const dt = d.t - b.t; if (Math.abs(dt) <= tol) pairs.push({ bi, di, dt }); }));
+  pairs.sort((p, q) => Math.abs(p.dt) - Math.abs(q.dt));
+  const bUsed = new Map(), dUsed = new Set();
+  pairs.forEach(p => { if (!bUsed.has(p.bi) && !dUsed.has(p.di)) { bUsed.set(p.bi, p); dUsed.add(p.di); } });
+  const rows = [];
+  bms.forEach((b, bi) => { const p = bUsed.get(bi); rows.push(p ? { st: 'hit', b, d: dets[p.di], dt: p.dt, t: b.t } : { st: 'miss', b, t: b.t }); });
+  dets.forEach((d, di) => { if (!dUsed.has(di)) rows.push({ st: 'extra', d, t: d.t }); });
+  rows.sort((p, q) => p.t - q.t);
+  return { rows, hit: bUsed.size, miss: bms.length - bUsed.size, extra: dets.length - bUsed.size };
+}
+function validateGo(k) {
+  const r = VAL.rows[k]; if (!r) return;
+  document.getElementById('dlg-validate').close();
+  if (RP.playing) replayToggle(false);
+  replaySeek(r.t - 1.5);
+}
+function validateDrawChart() {
+  const cv = document.getElementById('val-canvas'), W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const gl = 92, gr = 10, x = t => gl + t / (RP.dur || 1) * (W - gl - gr);
+  const lanes = [['Heel load', 8, 52], ['Heel strikes', 62, 80], ['Shoe missteps', 88, 118], ['Your bookmarks', 126, 156]];
+  g.font = "11px 'IBM Plex Mono', monospace"; g.textBaseline = 'middle';
+  lanes.forEach(([n, y0, y1]) => { g.fillStyle = getCSS('--fg-muted'); g.fillText(n, 6, (y0 + y1) / 2); g.globalAlpha = .25; g.fillRect(gl, y1 + 2, W - gl - gr, 1); g.globalAlpha = 1; });
+  // heel load trace (max per pixel column)
+  const cols = Math.max(1, Math.floor(W - gl - gr)), mx = new Float32Array(cols);
+  let top = 1;
+  RP.rows.forEach((r, i) => { const c = Math.min(cols - 1, Math.floor(RP.rt[i] / (RP.dur || 1) * cols)); const v = Math.max(0, r.heel || 0); if (v > mx[c]) mx[c] = v; if (v > top) top = v; });
+  g.strokeStyle = getCSS('--accent'); g.lineWidth = 1; g.beginPath();
+  for (let c = 0; c < cols; c++) { const yy = 52 - mx[c] / top * 42; c ? g.lineTo(gl + c, yy) : g.moveTo(gl + c, yy); }
+  g.stroke();
+  g.fillStyle = getCSS('--fg-muted'); RP.strikeT.forEach(s => g.fillRect(Math.round(x(s.t)), 64, 1, 14));
+  // hit connectors
+  g.strokeStyle = getCSS('--ok'); g.lineWidth = 2;
+  VAL.rows.filter(r => r.st === 'hit').forEach(r => { g.beginPath(); g.moveTo(x(r.d.t), 112); g.lineTo(x(r.b.t), 132); g.stroke(); });
+  VAL.dets.forEach(d => { const matched = VAL.rows.some(r => r.st === 'hit' && r.d === d); g.fillStyle = matched ? getCSS('--danger') : getCSS('--warn'); g.fillRect(Math.round(x(d.t)) - 1, 90, 3, 26); });
+  VAL.bms.forEach(b => { const ok = VAL.rows.some(r => r.st === 'hit' && r.b === b); g.fillStyle = getCSS('--left'); const bx = Math.round(x(b.t));
+    g.beginPath(); g.moveTo(bx - 5, 130); g.lineTo(bx + 5, 130); g.lineTo(bx, 140); g.fill(); g.fillRect(bx - 1, 138, 2, 16);
+    if (!ok) { g.strokeStyle = getCSS('--danger'); g.lineWidth = 2; g.strokeRect(bx - 7, 127, 14, 29); } });
+  // time axis
+  g.fillStyle = getCSS('--fg-muted'); g.textBaseline = 'top';
+  const pxPerS = (W - gl - gr) / (RP.dur || 1);
+  const step = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find(s => s * pxPerS >= 60) || 1200;   // labels ≥ 60 px apart
+  for (let s = 0; s <= RP.dur; s += step) { const xx = x(s); g.fillRect(xx, 160, 1, 4); g.fillText(fmtClock(s), Math.min(xx - 10, W - 40), 168); }
+  // playhead
+  g.fillStyle = getCSS('--fg'); g.fillRect(Math.round(x(RP.pos)), 4, 1, 152);
+}
+document.getElementById('val-canvas').addEventListener('click', e => {
+  const cv = e.currentTarget, r = cv.getBoundingClientRect(), gl = 92, gr = 10;
+  const t = (e.clientX - r.left - gl) / (r.width - gl - gr) * RP.dur;
+  if (t < 0 || t > RP.dur) return;
+  document.getElementById('dlg-validate').close();
+  if (RP.playing) replayToggle(false);
+  replaySeek(t);
+});
+
+// ---- Compare two sessions ----
+const CMP = { A: null, B: null };
+function sessionStats(rows) {
+  const rt = replayTimeline(rows), ev = sessionEvents(rows, rt);
+  const strides = [], stance = [], peaks = { heel: [], lat: [], med: [], toe: [] }, swing = [];
+  for (let k = 1; k < ev.strikes.length; k++) {
+    const i0 = ev.strikes[k - 1].i, i1 = ev.strikes[k].i, st = rt[i1] - rt[i0];
+    if (st < 0.3 || st > 3) continue;
+    strides.push({ t: rt[i1], v: st });
+    let ns = 0, sw = 0; const pk = { heel: 0, lat: 0, med: 0, toe: 0 };
+    for (let i = i0; i < i1; i++) {
+      const r = rows[i];
+      if (r.phase === 'STANCE') ns++;
+      else sw = Math.max(sw, Math.hypot(r.ax || 0, r.ay || 0, r.az || 0));
+      for (const s in pk) pk[s] = Math.max(pk[s], r[s] || 0);
+    }
+    stance.push(ns / (i1 - i0) * 100); swing.push(sw);
+    for (const s in pk) peaks[s].push(pk[s]);
+  }
+  const mean = a => a.length ? a.reduce((p, q) => p + q, 0) / a.length : null;
+  const sd = a => { const m = mean(a); return a.length > 1 ? Math.sqrt(a.reduce((p, q) => p + (q - m) ** 2, 0) / (a.length - 1)) : null; };
+  const sv = strides.map(s => s.v), sm = mean(sv), ss = sd(sv);
+  const byType = {}; ev.mis.forEach(m => { byType[m.type] = (byType[m.type] || 0) + 1; });
+  const walk = ev.strikes.length > 1 ? ev.strikes[ev.strikes.length - 1].t - ev.strikes[0].t : 0;
+  return {
+    dur: rt[rt.length - 1], walk, strikes: ev.strikes.length, nStrides: strides.length,
+    cadence: sm ? 120 / sm : null, strideMs: sm ? sm * 1000 : null, strideSdMs: ss !== null ? ss * 1000 : null,
+    cov: sm && ss !== null ? ss / sm * 100 : null, stance: rows.some(r => r.phase === 'STANCE') ? mean(stance) : null,
+    heel: mean(peaks.heel), lat: mean(peaks.lat), med: mean(peaks.med), toe: mean(peaks.toe), swing: mean(swing),
+    mis: ev.mis.length, misPer100: ev.strikes.length ? ev.mis.length / ev.strikes.length * 100 : null, byType,
+    fog: rows.some(r => r.fi !== undefined && r.fi !== '') ? ev.fog.length : null,
+    marks: rows.filter(r => r.mark).length, series: strides
+  };
+}
+function compareOpen() {
+  if (isDemo() && (!CMP.A || CMP.A.fromDemo)) {   // demo: Healthy vs Parkinson's from the built-in recordings
+    CMP.A = { name: "Healthy · " + REC.healthy.meta.file, rows: demoAsRows('healthy'), fromDemo: true };
+    CMP.B = { name: "Parkinson's · " + REC.pd.meta.file, rows: demoAsRows('pd'), fromDemo: true };
+  }
+  if (RP.active && (!CMP.A || CMP.A.fromReplay || CMP.A.fromDemo)) {
+    CMP.A = { name: RP.name, rows: RP.rows, fromReplay: true };
+    if (CMP.B && CMP.B.fromDemo) CMP.B = null;
+  }
+  document.getElementById('dlg-compare').showModal();
+  compareRender();
+}
+async function compareLoad(which) {
+  const f = await pickCsv(); if (!f) return;
+  try { CMP[which] = { name: f.name, rows: parseSessionCsv(f.text).rows }; }
+  catch (e) { addEvent(`Can't compare ${escapeHtml(f.name)}: ${escapeHtml(e.message)}`, 'var(--warn)'); return; }
+  compareRender();
+}
+function compareRender() {
+  document.getElementById('cmp-name-a').textContent = CMP.A ? CMP.A.name : '(none)';
+  document.getElementById('cmp-name-b').textContent = CMP.B ? CMP.B.name : '(load a second session)';
+  const A = CMP.A ? sessionStats(CMP.A.rows) : null, B = CMP.B ? sessionStats(CMP.B.rows) : null;
+  const f = (v, d) => v === null || v === undefined || Number.isNaN(v) ? '—' : v.toFixed(d);
+  const delta = (a, b, d) => (a === null || b === null || a === undefined || b === undefined) ? '' : ((b - a >= 0 ? '+' : '') + (b - a).toFixed(d));
+  const rowsDef = [
+    ['Duration (min)', s => s.dur / 60, 1], ['Walking time (min)', s => s.walk / 60, 1], ['Heel strikes', s => s.strikes, 0],
+    ['Cadence (steps/min)', s => s.cadence, 0], ['Stride time (ms)', s => s.strideMs, 0], ['Stride time SD (ms)', s => s.strideSdMs, 0],
+    ['Stride variability CoV (%)', s => s.cov, 1], ['Stance (% of stride)', s => s.stance, 0],
+    ['Peak heel (counts)', s => s.heel, 0], ['Peak ball of little toe', s => s.lat, 0], ['Peak ball of big toe', s => s.med, 0], ['Peak big toe', s => s.toe, 0],
+    ['Swing peak |a| (m/s²)', s => s.swing, 2], ['Missteps', s => s.mis, 0], ['Missteps per 100 strikes', s => s.misPer100, 1],
+    ['Freezes (FoG episodes)', s => s.fog, 0], ['Freezes per hour', s => s.fog === null || !s.dur ? null : s.fog / (s.dur / 3600), 1], ['Bookmarks', s => s.marks, 0]
+  ];
+  const types = [...new Set([...(A ? Object.keys(A.byType) : []), ...(B ? Object.keys(B.byType) : [])])];
+  types.forEach(ty => rowsDef.push(['  ' + ty, s => s.byType[ty] || 0, 0]));
+  document.getElementById('cmp-table').innerHTML = '<tr><th>Measure</th><th>A</th><th>B</th><th>Δ (B − A)</th></tr>' +
+    rowsDef.map(([n, g, d]) => { const a = A ? g(A) : null, b = B ? g(B) : null;
+      return `<tr><td>${escapeHtml(n)}</td><td>${A ? f(a, d) : ''}</td><td>${B ? f(b, d) : ''}</td><td>${delta(a, b, d)}</td></tr>`; }).join('') +
+    `<tr><td colspan="4" style="color:var(--fg-muted);white-space:normal">Peaks are the mean per-stride maximum. Strides outside 0.3–3 s (stops, turns) are left out. Cadence = 120 / mean stride time, as on the dashboard.${(CMP.A && CMP.A.fromDemo) || (CMP.B && CMP.B.fromDemo) ? " The built-in PhysioNet recordings (left foot) have no big-toe sensor or IMU, so those read 0." : ''}</td></tr>`;
+  // Stride-time chart
+  const cv = document.getElementById('cmp-canvas'), W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const sets = [[A, '--left'], [B, '--right']].filter(s => s[0] && s[0].series.length);
+  g.font = "11px 'IBM Plex Mono', monospace"; g.fillStyle = getCSS('--fg-muted');
+  if (!sets.length) { g.fillText('No strides to plot yet', 12, 20); return; }
+  const tMax = Math.max(...sets.map(s => s[0].dur)) || 1;
+  const all = sets.flatMap(s => s[0].series.map(p => p.v * 1000));
+  let lo = Math.min(...all), hi = Math.max(...all); if (hi - lo < 50) { lo -= 25; hi += 25; }
+  const gl = 46, gb = 18, x = t => gl + t / tMax * (W - gl - 10), y = v => 8 + (1 - (v - lo) / (hi - lo)) * (H - 8 - gb);
+  [lo, (lo + hi) / 2, hi].forEach(v => { g.fillText(Math.round(v), 4, y(v) + 4); g.globalAlpha = .2; g.fillRect(gl, y(v), W - gl - 10, 1); g.globalAlpha = 1; });
+  g.fillText('0:00', gl, H - 4); g.fillText(fmtClock(tMax), W - 44, H - 4);
+  sets.forEach(([s, col]) => {
+    g.strokeStyle = g.fillStyle = getCSS(col); g.lineWidth = 1.5; g.beginPath();
+    s.series.forEach((p, k) => { const xx = x(p.t), yy = y(p.v * 1000); k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); });
+    g.stroke();
+    s.series.forEach(p => g.fillRect(x(p.t) - 1.5, y(p.v * 1000) - 1.5, 3, 3));
+  });
+}
+
+// ════════════════════════════════════════════════════════════════
+// Session report: a standalone, print-friendly page (Print → Save as PDF,
+// or Save HTML) built from the open replay / dataset recording / demo.
+// ════════════════════════════════════════════════════════════════
+const RPT_C = { bg: '#ffffff', grid: '#e3e3e3', text: '#333333', muted: '#777777', sig: '#b07a00', strike: '#9e9e9e',
+  mis: '#c62828', fog: '#e65100', fogFill: 'rgba(230,81,0,.14)', bm: '#1565c0', hit: '#2e7d32', a: '#1565c0', b: '#c62828' };
+const SHOE_THRESHOLDS = 'HEEL_STRIKE 150, HEEL_RELEASE 60, MIN_SWING_MS 150, MIN_SWING_ACCEL 0.8 m/s², SLIP_THRESH 20.0 m/s²; FoG freeze-index threshold 3.0 (default)';
+
+function reportSource() {
+  if (RP.active) {
+    const ds = RP.dataset ? dsInfo(RP.dataset) : null;
+    return { rows: RP.rows, rt: RP.rt, name: RP.name, ds, bms: replayBookmarks(), kind: ds ? 'Public dataset' : RP.fromLive ? 'Live review' : 'Shoe recording' };
+  }
+  if (isDemo()) {
+    const rows = demoAsRows(gaitMode);
+    return { rows, rt: replayTimeline(rows), name: `PhysioNet ${rec().meta.file} · ${rec().meta.label}`, ds: DS_PHYSIONET, bms: demoMarks(), kind: 'Built-in demo' };
+  }
+  return null;
+}
+function rptCanvas(w, h) {
+  const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2;
+  const g = c.getContext('2d'); g.scale(2, 2); g.fillStyle = RPT_C.bg; g.fillRect(0, 0, w, h);
+  g.font = '11px Arial, sans-serif'; return [c, g];
+}
+function rptTimeAxis(g, x, dur, y, W, gl, gr) {
+  const pxs = (W - gl - gr) / (dur || 1);
+  const step = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find(s => s * pxs >= 60) || 1200;
+  g.fillStyle = RPT_C.muted; g.textBaseline = 'top';
+  for (let s = 0; s <= dur; s += step) { const xx = x(s); g.fillRect(xx, y, 1, 4); g.fillText(fmtClock(s), Math.min(xx - 10, W - 40), y + 6); }
+}
+function rptFogSpans(rows, rt) {
+  const spans = []; let s = null;
+  rows.forEach((r, i) => { if (r.fog && s === null) s = rt[i]; if (!r.fog && s !== null) { spans.push([s, rt[i]]); s = null; } });
+  if (s !== null) spans.push([s, rt[rt.length - 1]]);
+  return spans;
+}
+function rptTimeline(src, ev) {
+  const W = 960, H = 250, gl = 110, gr = 12, dur = src.rt[src.rt.length - 1] || 1;
+  const [c, g] = rptCanvas(W, H), x = t => gl + t / dur * (W - gl - gr);
+  const hasP = src.rows.some(r => (r.heel || 0) > 0);
+  const lanes = [[hasP ? 'Heel load' : '|Acceleration|', 10, 80], ['Freezes (FoG)', 90, 110], ['Heel strikes', 120, 140], ['Missteps', 150, 175], ['Bookmarks', 185, 210]];
+  g.textBaseline = 'middle';
+  lanes.forEach(([n, y0, y1]) => { g.fillStyle = RPT_C.text; g.fillText(n, 6, (y0 + y1) / 2); g.fillStyle = RPT_C.grid; g.fillRect(gl, y1 + 3, W - gl - gr, 1); });
+  const cols = W - gl - gr, mx = new Float32Array(cols); let top = 1e-6;
+  src.rows.forEach((r, i) => { const k = Math.min(cols - 1, Math.floor(src.rt[i] / dur * cols));
+    const v = hasP ? Math.max(0, r.heel || 0) : Math.hypot(r.ax || 0, r.ay || 0, r.az || 0); if (v > mx[k]) mx[k] = v; if (v > top) top = v; });
+  g.strokeStyle = RPT_C.sig; g.lineWidth = 1; g.beginPath();
+  for (let k = 0; k < cols; k++) { const yy = 80 - mx[k] / top * 66; k ? g.lineTo(gl + k, yy) : g.moveTo(gl + k, yy); }
+  g.stroke();
+  const spans = rptFogSpans(src.rows, src.rt);
+  g.fillStyle = RPT_C.fogFill; spans.forEach(([a, b]) => g.fillRect(x(a), 10, Math.max(2, x(b) - x(a)), 100));
+  g.fillStyle = RPT_C.fog; spans.forEach(([a, b]) => g.fillRect(x(a), 92, Math.max(2, x(b) - x(a)), 16));
+  g.fillStyle = RPT_C.strike; ev.strikes.forEach(s => g.fillRect(Math.round(x(s.t)), 122, 1, 16));
+  g.fillStyle = RPT_C.mis; ev.mis.forEach(m => g.fillRect(Math.round(x(m.t)) - 1, 152, 3, 22));
+  g.fillStyle = RPT_C.bm; src.bms.forEach(b => { const bx = Math.round(x(b.t)); g.beginPath(); g.moveTo(bx - 5, 187); g.lineTo(bx + 5, 187); g.lineTo(bx, 197); g.fill(); g.fillRect(bx - 1, 195, 2, 14); });
+  rptTimeAxis(g, x, dur, 216, W, gl, gr);
+  return c.toDataURL('image/png');
+}
+function rptStrideChart(st) {
+  const W = 960, H = 200, gl = 50, gr = 12, gb = 24, [c, g] = rptCanvas(W, H);
+  if (st.series.length < 2) { g.fillStyle = RPT_C.muted; g.fillText('Not enough strides to plot', 12, 20); return c.toDataURL('image/png'); }
+  const dur = st.dur || 1, v = st.series.map(p => p.v * 1000);
+  let lo = Math.min(...v), hi = Math.max(...v); if (hi - lo < 50) { lo -= 25; hi += 25; }
+  const x = t => gl + t / dur * (W - gl - gr), y = q => 10 + (1 - (q - lo) / (hi - lo)) * (H - 10 - gb);
+  g.textBaseline = 'middle';
+  [lo, (lo + hi) / 2, hi].forEach(q => { g.fillStyle = RPT_C.grid; g.fillRect(gl, y(q), W - gl - gr, 1); g.fillStyle = RPT_C.muted; g.fillText(Math.round(q), 6, y(q)); });
+  g.strokeStyle = RPT_C.a; g.lineWidth = 1.5; g.beginPath();
+  st.series.forEach((p, k) => { const xx = x(p.t), yy = y(p.v * 1000);   // break the line across pauses
+    (k && p.t - st.series[k - 1].t <= 4) ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }); g.stroke();
+  g.fillStyle = RPT_C.a; st.series.forEach(p => g.fillRect(x(p.t) - 1.5, y(p.v * 1000) - 1.5, 3, 3));
+  rptTimeAxis(g, x, dur, H - gb + 2, W, gl, gr);
+  return c.toDataURL('image/png');
+}
+function rptFiChart(src, threshold) {
+  if (!src.rows.some(r => r.fi !== undefined && r.fi !== '')) return null;
+  const W = 960, H = 170, gl = 50, gr = 12, gb = 24, dur = src.rt[src.rt.length - 1] || 1, [c, g] = rptCanvas(W, H);
+  const cols = W - gl - gr, mx = new Float32Array(cols); let top = Math.max(threshold || 0, 1);
+  src.rows.forEach((r, i) => { const k = Math.min(cols - 1, Math.floor(src.rt[i] / dur * cols)); const q = Number(r.fi) || 0; if (q > mx[k]) mx[k] = q; if (q > top) top = q; });
+  top = Math.min(top * 1.05, 12);
+  const x = t => gl + t / dur * (W - gl - gr), y = q => 10 + (1 - Math.min(q, top) / top) * (H - 10 - gb);
+  g.fillStyle = RPT_C.fogFill; rptFogSpans(src.rows, src.rt).forEach(([a, b]) => g.fillRect(x(a), 10, Math.max(2, x(b) - x(a)), H - 10 - gb));
+  g.strokeStyle = RPT_C.fog; g.lineWidth = 1; g.beginPath();
+  for (let k = 0; k < cols; k++) { const yy = y(mx[k]); k ? g.lineTo(gl + k, yy) : g.moveTo(gl + k, yy); } g.stroke();
+  g.textBaseline = 'middle'; g.fillStyle = RPT_C.muted; [0, top / 2, top].forEach(q => g.fillText(q.toFixed(1), 6, y(q)));
+  if (threshold) { g.setLineDash([5, 4]); g.strokeStyle = RPT_C.text; g.beginPath(); g.moveTo(gl, y(threshold)); g.lineTo(W - gr, y(threshold)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = RPT_C.text; g.fillText(`threshold ${threshold}`, W - gr - 90, y(threshold) - 8); }
+  rptTimeAxis(g, x, dur, H - gb + 2, W, gl, gr);
+  return c.toDataURL('image/png');
+}
+function reportHtml() {
+  const src = reportSource(); if (!src) return null;
+  const st = sessionStats(src.rows), ev = sessionEvents(src.rows, src.rt), esc = escapeHtml;
+  const f = (v, d, u) => v === null || v === undefined || Number.isNaN(v) ? '—' : v.toFixed(d) + (u || '');
+  const isShoe = !src.ds;
+  const fogSpans = rptFogSpans(src.rows, src.rt);
+  const summary = [
+    ['Duration', fmtClock(st.dur)], ['Walking time (first to last strike)', fmtClock(st.walk)], ['Heel strikes', st.strikes],
+    ['Cadence', f(st.cadence, 0, ' steps/min')], ['Stride time', f(st.strideMs, 0, ' ms') + (st.strideSdMs !== null ? ` ± ${f(st.strideSdMs, 0)} ms` : '')],
+    ['Stride variability (CoV)', f(st.cov, 1, ' %')], ['Stance', f(st.stance, 0, ' % of stride')],
+    ['Missteps', st.mis + (Object.keys(st.byType).length ? ' (' + Object.entries(st.byType).map(([k, n]) => `${esc(k)} ${n}`).join(', ') + ')' : '')],
+    ['Missteps per 100 strikes', f(st.misPer100, 1)],
+    ['Freezes of gait (episodes)', st.fog === null ? 'not measured' : `${st.fog}` + (fogSpans.length ? ` · total ${fogSpans.reduce((a, [s, e]) => a + e - s, 0).toFixed(1)} s · longest ${Math.max(...fogSpans.map(([s, e]) => e - s)).toFixed(1)} s` : '')],
+    ['Bookmarks', src.bms.length]
+  ];
+  if (src.rows.some(r => (r.heel || 0) > 0)) summary.push(['Mean per-stride peak pressure (heel / ball 5th / ball 1st / big toe)', [st.heel, st.lat, st.med, st.toe].map(v => f(v, 0)).join(' / ') + ' counts']);
+  // events list
+  const evs = [
+    ...ev.mis.map(m => ({ t: m.t, what: `Misstep: ${esc(m.type)}`, cls: 'mis' })),
+    ...fogSpans.map(([s, e]) => ({ t: s, what: `Freeze of gait, ${(e - s).toFixed(1)} s`, cls: 'fog' })),
+    ...src.bms.map(b => ({ t: b.t, what: `Bookmark: ${esc(b.label)}`, cls: 'bm' }))
+  ].sort((a, b) => a.t - b.t);
+  // validation
+  let val = '';
+  if (src.bms.length) {
+    const m = matchEvents(src.bms, ev.events, 2), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+    const BM = src.ds && src.ds !== DS_PHYSIONET ? 'annotations' : 'bookmarks';
+    val = `<h2>Validation: ${BM} vs detections (±2 s)</h2>
+      <p class="kpi"><b>${m.hit}</b> of ${src.bms.length} ${BM} caught (sensitivity ${pct(m.hit, src.bms.length)}) ·
+      <b>${m.hit}</b> of ${ev.events.length} detections matched (precision ${pct(m.hit, ev.events.length)}) · ${m.miss} missed · ${m.extra} extra</p>
+      <table><tr><th>Result</th><th>${BM === 'annotations' ? 'Annotation' : 'Bookmark'}</th><th>at</th><th>Detection</th><th>at</th><th>Δt</th></tr>` +
+      m.rows.slice(0, 300).map(r => `<tr><td class="${r.st}">${{ hit: '✔ caught', miss: '✖ missed', extra: '⚠ extra' }[r.st]}</td>
+        <td>${r.b ? esc(r.b.label) : ''}</td><td>${r.b ? fmtClock(r.b.t, true) : ''}</td><td>${r.d ? esc(r.d.type) : ''}</td><td>${r.d ? fmtClock(r.d.t, true) : ''}</td>
+        <td>${r.dt !== undefined ? (r.dt >= 0 ? '+' : '') + r.dt.toFixed(2) + ' s' : ''}</td></tr>`).join('') + '</table>';
+  }
+  const fi = rptFiChart(src, isShoe ? 3.0 : null);
+  const has = src.ds && src.ds.has ? '<ul>' + Object.entries({ pressure: 'Pressure', imu: 'Motion', steps: 'Steps', events: 'Events' })
+    .filter(([k]) => src.ds.has[k] !== undefined).map(([k, n]) => `<li><b>${n}:</b> ${src.ds.has[k] === false ? 'not in this dataset' : esc(String(src.ds.has[k]))}</li>`).join('') + '</ul>' : '';
+  const now = new Date();
+  const title = `Gait session report: ${src.name}`;
+  return { name: src.name, html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><style>
+body{font:14px/1.5 Arial,Helvetica,sans-serif;color:#222;background:#fff;margin:0 auto;max-width:1000px;padding:24px 16px}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:16px;margin:26px 0 8px;border-bottom:2px solid #e0a800;padding-bottom:3px}
+.sub{color:#666;font-size:12px} table{border-collapse:collapse;width:100%;font-size:12.5px} th,td{border-bottom:1px solid #e3e3e3;padding:4px 8px;text-align:left;vertical-align:top}
+th{background:#f6f6f6} td.hit{color:#2e7d32;font-weight:bold} td.miss{color:#c62828;font-weight:bold} td.extra{color:#e65100;font-weight:bold}
+.mis{color:#c62828}.fog{color:#e65100}.bm{color:#1565c0} img{width:100%;border:1px solid #e3e3e3} .kpi{font-size:13px}
+.legend span{display:inline-block;margin-right:14px;font-size:12px} .sw{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:middle}
+.bar{position:sticky;top:0;background:#fff;padding:8px 0;margin-bottom:8px;border-bottom:1px solid #eee} .bar button{font:13px Arial;padding:6px 12px;margin-right:8px;cursor:pointer}
+@media print{.bar{display:none} body{padding:0} h2{break-after:avoid} img,table{break-inside:avoid}}
+</style></head><body>
+<div class="bar"><button onclick="print()">Print / Save as PDF</button><button id="savehtml">Save HTML</button></div>
+<h1>Gait session report</h1>
+<div class="sub">${esc(src.name)} · ${esc(src.kind)} · generated ${now.toLocaleString()} by the Smart Stability dashboard</div>
+<h2>Summary</h2><table>${summary.map(([k, v]) => `<tr><th style="width:45%">${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>
+<h2>Session timeline</h2>
+<div class="legend"><span><i class="sw" style="background:${RPT_C.sig}"></i>${src.rows.some(r => (r.heel || 0) > 0) ? 'heel load' : 'acceleration'}</span>
+<span><i class="sw" style="background:${RPT_C.fog}"></i>freeze of gait</span><span><i class="sw" style="background:${RPT_C.strike}"></i>heel strike</span>
+<span><i class="sw" style="background:${RPT_C.mis}"></i>misstep</span><span><i class="sw" style="background:${RPT_C.bm}"></i>bookmark</span></div>
+<img alt="Session timeline" src="${rptTimeline(src, ev)}">
+<h2>Stride time</h2><p class="sub">Time between consecutive heel strikes of the instrumented foot (strides of 0.3–3 s; stops and turns excluded).</p>
+<img alt="Stride time chart" src="${rptStrideChart(st)}">
+${fi ? `<h2>Freeze index</h2><p class="sub">Power 3–8 Hz ÷ power 0.5–3 Hz of the vertical ankle acceleration over 4 s windows (Moore et al. 2008; Bächlin et al. 2010). Shaded: detected freezes.</p><img alt="Freeze index chart" src="${fi}">` : ''}
+<h2>Events (${evs.length})</h2>
+${evs.length ? `<table><tr><th style="width:90px">Time</th><th>Event</th></tr>${evs.slice(0, 400).map(e => `<tr><td>${fmtClock(e.t, true)}</td><td class="${e.cls}">${e.what}</td></tr>`).join('')}</table>${evs.length > 400 ? `<p class="sub">…and ${evs.length - 400} more</p>` : ''}` : '<p class="sub">No missteps, freezes or bookmarks.</p>'}
+${val}
+<h2>Method notes</h2>
+${isShoe ? `<p>Recorded with the Smart Stability Shoe (Seeed XIAO ESP32-S3, 4 FSRs, BNO086 IMU on the ankle collar) at 20 Hz. Detection settings: ${esc(SHOE_THRESHOLDS)}.
+Pressure values are ADC counts above the calibration baseline (median of 5 reads); angles are relative to the calibration pose.</p>` :
+  `<p><b>${esc(src.ds.title)}</b>. ${esc(src.ds.description)}</p>${has}<p><b>License:</b> ${esc(src.ds.license)} · <b>Source:</b> ${esc(src.ds.source)}</p><p><b>Cite:</b> ${esc(src.ds.citation)}</p>`}
+<p class="sub">Cadence = 120 / mean stride time. Missteps and freezes are automatic detections; validation compares them with bookmarks within ±2 s.</p>
+<script>document.getElementById('savehtml').onclick=function(){var b=document.querySelector('.bar');b.remove();var h='<!doctype html>'+document.documentElement.outerHTML;document.body.prepend(b);
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download=${JSON.stringify('report_' + src.name.replace(/[^\w.-]+/g, '_').replace(/\.csv$/i, '') + '.html')};a.click();};<\/script>
+</body></html>` };
+}
+function reportOpen() {
+  const r = reportHtml();
+  if (!r) { addEvent('Open a recording, a dataset or the demo first', 'var(--fg-muted)'); return; }
+  const w = window.open('', '_blank');
+  if (!w) { addEvent('The browser blocked the report window: allow pop-ups for this page', 'var(--warn)'); return; }
+  w.document.open(); w.document.write(r.html); w.document.close();
+  addEvent(`📄 Report opened for ${escapeHtml(r.name)}: use Print → Save as PDF, or Save HTML`, 'var(--ok)');
+}
+
+// ---- Loading a CSV ----
+// One CSV line → fields (handles "quoted, fields" and "" escapes, e.g. in bookmark labels)
+function csvSplit(line) {
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+const CSV_TEXT_COLS = new Set(['phase', 'misstepType', 'mark']);
+function parseSessionCsv(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) return { head: [], rows: [] };
+  const head = csvSplit(lines[0]).map(h => h.trim());
+  if (!head.includes('t') || !head.includes('heel')) throw new Error('not a shoe session CSV (no t / heel columns)');
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const c = csvSplit(lines[i]); if (c.length < head.length - 1) continue;
+    const d = {};
+    head.forEach((h, j) => { const v = c[j] === undefined ? '' : c[j]; d[h] = CSV_TEXT_COLS.has(h) ? v : (v === '' ? 0 : Number(v)); });
+    if (Number.isFinite(d.t)) rows.push(d);
+  }
+  return { head, rows };
+}
+const csvEsc = x => /[",\r\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x);
+function buildCsv(head, rows) {
+  return [head.join(','), ...rows.map(r => head.map(k => csvEsc(r[k] === undefined || r[k] === null ? '' : r[k])).join(','))].join('\r\n') + '\r\n';
+}
+function replayLoadText(text, name, handle) {
+  let p;
+  try { p = parseSessionCsv(text); } catch (e) { addEvent(`Can't replay ${escapeHtml(name)}: ${escapeHtml(e.message)}`, 'var(--warn)'); return; }
+  replayStart(p.rows, name, false, p.head, handle);
+}
+// Pick a CSV: File System Access picker (starts in the sessions folder) or a plain file input
+async function pickCsv() {
+  if (window.showOpenFilePicker) {
+    try {
+      const opts = { types: [{ description: 'Session CSV', accept: { 'text/csv': ['.csv'] } }], id: 'shoe-replay' };
+      if (recDir) opts.startIn = recDir;
+      const [h] = await window.showOpenFilePicker(opts);
+      const f = await h.getFile();
+      return { name: f.name, text: await f.text(), handle: h };
+    } catch (e) { if (e.name !== 'AbortError') addEvent('Open failed: ' + escapeHtml(e.message), 'var(--warn)'); return null; }
+  }
+  return new Promise(res => {
+    const inp = document.getElementById('rp-file');
+    inp.onchange = async () => { const f = inp.files && inp.files[0]; inp.value = ''; res(f ? { name: f.name, text: await f.text(), handle: null } : null); };
+    inp.click();
+  });
+}
+async function replayOpenFile() {
+  if (RP.active && RP.dirty && !confirm('You have unsaved bookmarks in this replay. Open another file anyway?')) return;
+  const f = await pickCsv();
+  if (f) replayLoadText(f.text, f.name, f.handle);
+}
+function replayFilePicked() {}   // (file input is handled by pickCsv)
+// Drop a CSV anywhere on the page
+window.addEventListener('dragover', e => { if ([...(e.dataTransfer?.items || [])].some(i => i.kind === 'file')) e.preventDefault(); });
+window.addEventListener('drop', async e => {
+  const f = e.dataTransfer?.files?.[0]; if (!f) return;
+  e.preventDefault();
+  if (!/\.csv$/i.test(f.name)) { addEvent('Drop a session .csv file to replay it', 'var(--fg-muted)'); return; }
+  if (RP.active && RP.dirty && !confirm('You have unsaved bookmarks in this replay. Open the dropped file anyway?')) return;
+  replayLoadText(await f.text(), f.name, null);
+});
+// Keyboard: only while replaying, and not while typing in a field
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.id !== 'rp-seek') return;
+  if (document.querySelector('dialog[open]')) return;
+  const lk = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (!RP.active && !isDemo()) {   // live: M = bookmark
+    if (lk === 'm' && gaitMode === 'live') { e.preventDefault(); bookmarkAdd(e.shiftKey); }
+    return;
+  }
+  if (lk === 'm') { e.preventDefault(); bookmarkAdd(e.shiftKey); return; }
+  if (lk === 'a' || lk === 'b') { e.preventDefault(); loopSet(lk); return; }
+  if (lk === 'l') { e.preventDefault(); loopToggle(e); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); bookmarkDeleteNearest(); return; }
+  if (e.key === '{') { e.preventDefault(); replayJumpBookmark(-1); return; }
+  if (e.key === '}') { e.preventDefault(); replayJumpBookmark(1); return; }
+  const sp = document.getElementById('rp-speed'), opts = [...sp.options].map(o => +o.value);
+  const setSpeed = d => { const k = Math.max(0, Math.min(opts.length - 1, opts.indexOf(RP.speed) + d)); transportSetSpeed(opts[k]); };
+  const k = e.key;
+  if (k === ' ') replayToggle();
+  else if (k === 'ArrowLeft') transportNudge(-(e.shiftKey ? 1 : 5));
+  else if (k === 'ArrowRight') transportNudge(e.shiftKey ? 1 : 5);
+  else if (k === ',') replayStep(-1);
+  else if (k === '.') replayStep(1);
+  else if (k === 'Home') replaySeek(0);
+  else if (k === 'End') replaySeek(tDur());
+  else if (k === '[' && RP.active) replayJumpMark(-1);
+  else if (k === ']' && RP.active) replayJumpMark(1);
+  else if (k === '-' || k === '_') setSpeed(-1);
+  else if (k === '+' || k === '=') setSpeed(1);
+  else if (k === 'Escape' && RP.active && !RP.dataset) replayClose();
+  else return;
+  e.preventDefault();
+});
+
+function liveUpdateControls() {
+  const c = document.getElementById('btn-connect'), w = document.getElementById('btn-wifi');
+  c.textContent = LV.connected ? `⏏ Disconnect ${LIVE_VIA[LV.transport] || ''}` : 'Connect USB';
+  c.onclick = LV.connected ? liveDisconnect : liveToggleConnect;
+  c.classList.toggle('active', !LV.connected);
+  w.hidden = LV.connected;
+  w.classList.toggle('active', !LV.connected);
+  document.getElementById('btn-wifiset').hidden = LV.transport !== 'serial';
+  document.getElementById('btn-ble').hidden = true; // firmware ships with Bluetooth off (ENABLE_BLE 0)
+  document.getElementById('btn-cal').disabled = !LV.connected;
+  document.getElementById('btn-side').textContent = 'Shoe: ' + LV.side;
+  const r = document.getElementById('btn-rec');
+  r.textContent = LV.rec ? '■ Stop & save CSV' : '● Record';
+  r.classList.toggle('rec', !!LV.rec);
+  liveUpdateFolderBtn();
+  document.getElementById('btn-mark').disabled = !LV.connected && !RP.active;
+  document.getElementById('btn-fogth').disabled = !LV.connected;
+  const rv = document.getElementById('btn-review');
+  rv.disabled = RP.active || LV.buf.length < 40;
+  rv.title = LV.buf.length < 40 ? 'Instant replay: available once the shoe has streamed a few seconds'
+    : `Instant replay: scrub back through the last ${fmtClock(LV.buf.length / 20)} of live data (the shoe keeps streaming and recording)`;
+}
+
+// ---- Panel titles: swapped in live mode, restored for playback ----
+const _origLabels = new Map();
+function liveSetLabel(el, html) { if (!el) return; if (!_origLabels.has(el)) _origLabels.set(el, el.innerHTML); el.innerHTML = html; }
+function liveApplyLabels() {
+  const $ = id => document.getElementById(id);
+  const TILES = [['Cadence', 'steps/min (est.)'], ['Stride Time', 'ms'], ['Missteps', 'none yet'],
+                 ['Stance Phase', '% of stride'], ['Stride CoV', '% · firmware'], ['Alert', 'firmware level']];
+  document.querySelectorAll('.metrics-row .metric-tile').forEach((tile, i) => {
+    liveSetLabel(tile.querySelector('.metric-label'), TILES[i][0]);
+    liveSetLabel(tile.querySelector('.metric-unit'), TILES[i][1]);
+  });
+  liveSetLabel($('ld-title'), 'Medial / Lateral Load');
+  liveSetLabel($('asym-a'), 'MED'); liveSetLabel($('asym-b'), 'LAT');
+  liveSetLabel($('cop-title'), 'Centre of Pressure · Shoe');
+  liveSetLabel($('phase-title'), 'Gait Phase · from FSRs');
+  liveSetLabel($('body-title'), 'Shoe Orientation · BNO086 (since Zero)');
+  liveSetLabel($('swim-title'), 'Stance / Swing (firmware) · 4s Rolling Window');
+  liveSetLabel($('jv-title'), 'Raw Sensor Readings');
+  liveSetLabel($('wave-title'), 'Heel &amp; Hallux Pressure · 5s Window');
+  ['Roll Δ', 'Pitch Δ', 'Yaw Δ', '|Accel|'].forEach((txt, i) => liveSetLabel(document.querySelectorAll('.angles-row .gauge-label')[i], txt));
+  $('jv-legend').style.display = 'none';
+  $('asym-l').style.background = 'var(--accent)'; $('asym-r').style.background = 'var(--fg-muted)';
+}
+function liveRestoreLabels() {
+  _origLabels.forEach((html, el) => { el.innerHTML = html; }); _origLabels.clear();
+  document.getElementById('jv-legend').style.display = '';
+  document.getElementById('asym-l').style.background = ''; document.getElementById('asym-r').style.background = '';
+}
+
+// ---- 3D shoe (shares the body model's renderer and scene) ----
+function initShoe3D() {
+  if (!B3.scene) return;
+  const m = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.05 }, o || {}));
+  const g = new THREE.Group(); g.visible = false; g.position.y = 0.16; B3.scene.add(g);
+  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.025, 0.10), m(0x2a2e36)); sole.castShadow = true; g.add(sole);
+  const glass = { transparent: true, opacity: 0.35, depthWrite: false };
+  const upper = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.09), m(0x8b94a3, glass)); upper.position.set(-0.025, 0.052, 0); g.add(upper);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 20), m(0x8b94a3, glass)); collar.position.set(-0.085, 0.13, 0); g.add(collar);
+  const discs = [0, 1, 2, 3].map(() => {
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.006, 16), m(0x1b1f27, { roughness: 0.3 }));
+    d.position.y = 0.016; g.add(d); return d;
+  });
+  const pod = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.05, 0.012), m(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.5 }));
+  pod.position.set(-0.085, 0.14, 0); g.add(pod);
+  B3.shoe = { g, discs, pod };
+}
+function draw3DLive() {
+  const d = LV.last;
+  draw3DShoe(d ? [d.heel, d.lat, d.med, d.toe] : [0, 0, 0, 0], liveQuat(), liveStatusText(), RP.active && RP.dataset ? 'R' : LV.side);
+}
+// One shoe: v = [heel, MH5, MH1, big toe] in counts (FSR_FULL = full), q = three.js quaternion or null
+function draw3DShoe(v, q, caption, side) {
+  const B = B3; if (!B.renderer || !B.shoe) return;
+  const w = B.host.clientWidth, h = B.host.clientHeight;
+  if (w !== B.w || h !== B.h) {
+    B.w = w; B.h = h; B.renderer.setSize(w, h, false);
+    B.camera.aspect = w / Math.max(1, h); B.camera.updateProjectionMatrix();
+  }
+  if (frameCount % 30 === 0) refreshColors3D();
+  B.root.visible = false; B.shoe.g.visible = true; B.fogRing.material.opacity = 0; B.grid.position.x = 0;
+  B.labels.forEach(L => { L.el.style.visibility = 'hidden'; });
+  const S = B.shoe, sL = side === 'R' ? 1 : -1, col = side === 'L' ? B.colL : B.colR;
+  // shoe +x = toes, +z = the shoe's right; lateral is +z on a right shoe
+  // heel, MH5 (ball of little toe), MH1 (ball of big toe, a bit further forward), hallux (big toe)
+  const P = [[-0.095, 0], [0.045, 0.03 * sL], [0.065, -0.028 * sL], [0.115, -0.022 * sL]];
+  S.discs.forEach((disc, i) => {
+    disc.position.x = P[i][0]; disc.position.z = P[i][1];
+    disc.material.emissive.copy(col).multiplyScalar(Math.min(1, Math.max(0, v[i]) / FSR_FULL) * 1.6);
+  });
+  S.pod.position.z = -0.052 * sL; // IMU on the collar over the inside ankle
+  S.pod.material.color.copy(col); S.pod.material.emissive.copy(col);
+  if (q) S.g.quaternion.set(q.x, q.y, q.z, q.w); else S.g.quaternion.identity();
+  if (B.goal) {
+    B.az += (B.goal.az - B.az) * 0.12; B.el += (B.goal.el - B.el) * 0.12;
+    if (Math.abs(B.goal.az - B.az) < 0.002 && Math.abs(B.goal.el - B.el) < 0.002) B.goal = null;
+  } else if (B.spin) B.az += 0.004;
+  const dist = 0.95, ty = 0.16;
+  B.camera.position.set(dist * Math.sin(B.az) * Math.cos(B.el), ty + dist * Math.sin(B.el), dist * Math.cos(B.az) * Math.cos(B.el));
+  B.camera.lookAt(0, ty, 0);
+  B.renderer.render(B.scene, B.camera);
+  const ft = document.getElementById('b3-foot');
+  if (ft) ft.textContent = caption;
+}
+
+// ---- Foot / Body toggle for the 3D panel (demo and public datasets; the live shoe is always one foot) ----
+const BV = { mode: 'body' };
+try { const m = localStorage.getItem('bodyView'); if (m === 'foot' || m === 'body') BV.mode = m; } catch (e) {}
+function bodyViewAvailable() { return isDemo() || (RP.active && !!RP.dataset); }
+function setBodyView(m) {
+  BV.mode = m; try { localStorage.setItem('bodyView', m); } catch (e) {}
+  bodyViewUpdate();
+}
+function bodyViewUpdate() {
+  const box = document.getElementById('bodyview-btns'); if (!box) return;
+  box.hidden = !use3D || !bodyViewAvailable();
+  box.querySelectorAll('[data-bv]').forEach(b => b.classList.toggle('active', b.dataset.bv === BV.mode));
+}
+// Pose for the doll from a dataset row (null if the row has no body columns)
+function rowPose(d) {
+  if (!d || d.rth === undefined || d.rth === '') return null;
+  const n = x => Math.max(0, Number(x) || 0) / FSR_FULL;
+  return { L: { th: d.lth, sh: d.lsh, ft: d.lft }, R: { th: d.rth, sh: d.rsh, ft: d.rft }, trunk: d.trunk,
+           fsr: RP.noFsr ? null : { R: [d.heel, d.lat, d.med, d.toe].map(n), L: [d.lheel, d.llat, d.lmed, d.ltoe].map(n) } };
+}
+function bodyCaption() {
+  const ds = RP.dataset && dsInfo(RP.dataset), r = ds && ds.recordings.find(x => RP.name.endsWith(x.id));
+  if (RP.dataset === 'daphnet') return `${r ? r.id : 'Daphnet'} · legs: normal gait curves timed by the detected steps (Daphnet can't measure full leg angles) · freezes from the detector · trunk lean measured`;
+  return `${r ? r.id : ''} · thighs, shanks, feet, trunk: measured by body-worn IMUs${RP.noFsr ? ' · no insoles' : ' · soles: insole pressure'}`;
+}
+// Demo in foot view: right foot pressure from the recording, foot pitch from the simulated gait
+function drawDemoFoot(metrics) {
+  const f = fsrValues(t, 'R'), a = jointCurves(metrics.pR, 'R'), th = -a.tilt;   // toes up = +
+  draw3DShoe([f[0], f[2], f[3], 0].map(x => x * FSR_FULL), { x: 0, y: 0, z: Math.sin(th / 2), w: Math.cos(th / 2) },
+    `${rec().meta.file} · right foot · pressure: recorded (no big-toe sensor) · foot angle: simulated`, 'R');
+}
+// 2D fallback when WebGL is unavailable: side view (pitch) and front view (roll)
+function drawShoe2D() {
+  const c = document.getElementById('body-canvas'); if (!c) return;
+  const W = fitWidth(c) || 300, H = 340;
+  c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px';
+  const ctx = c.getContext('2d'); ctx.scale(DPR, DPR); ctx.clearRect(0, 0, W, H);
+  const a = liveAngles() || { roll: 0, pitch: 0, yaw: 0 };
+  const col = getCSS(LV.side === 'L' ? '--left' : '--right'), fgm = getCSS('--fg-muted'), brd = getCSS('--border');
+  [[W * 0.27, a.pitch, 120, 'SIDE · pitch'], [W * 0.73, a.roll, 60, 'FRONT · roll']].forEach(([cx, ang, len, lbl]) => {
+    const cy = H * 0.5;
+    ctx.strokeStyle = brd; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - len * 0.7, cy + 24); ctx.lineTo(cx + len * 0.7, cy + 24); ctx.stroke();
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-ang * Math.PI / 180);
+    ctx.fillStyle = col; ctx.globalAlpha = 0.85; ctx.fillRect(-len / 2, -10, len, 20); ctx.globalAlpha = 1; ctx.restore();
+    ctx.fillStyle = fgm; ctx.font = `10px 'IBM Plex Mono',monospace`; ctx.textAlign = 'center';
+    ctx.fillText(lbl, cx, H * 0.2); ctx.fillText(`${ang.toFixed(1)}°`, cx, H * 0.75);
+  });
+  ctx.textAlign = 'left'; ctx.font = `8px 'IBM Plex Mono',monospace`; ctx.fillText(liveStatusText(), 4, H - 4);
+}
+
+// ---- 2D panels ----
+function drawWaveLive() {
+  const c = document.getElementById('wave-canvas'); if (!c) return;
+  const W = fitWidth(c) || 220, H = 100;
+  c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px';
+  const ctx = c.getContext('2d'); ctx.scale(DPR, DPR);
+  ctx.fillStyle = getCSS('--surface2'); ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = getCSS('--border'); ctx.lineWidth = 0.5;
+  for (let g = 1; g < 4; g++) { ctx.beginPath(); ctx.moveTo(0, H / 4 * g); ctx.lineTo(W, H / 4 * g); ctx.stroke(); }
+  const hs = LV.hist; if (hs.length < 2) return;
+  const tNow = hs[hs.length - 1].t, win = 5;
+  const line = (key, color) => {
+    ctx.beginPath(); let started = false;
+    hs.forEach(s => {
+      if (s.t < tNow - win) return;
+      const x = (1 - (tNow - s.t) / win) * W, y = H - 4 - Math.min(1, s[key] / FSR_FULL) * (H - 14);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
+  };
+  line('heel', getCSS('--accent')); line('toe', getCSS(LV.side === 'L' ? '--left' : '--right'));
+  ctx.font = `9px 'IBM Plex Mono',monospace`; ctx.textAlign = 'left'; ctx.fillStyle = getCSS('--fg-muted');
+  ctx.fillText(FSR_FULL, 2, 11); ctx.fillText('0', 2, H - 4);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = getCSS('--accent'); ctx.fillText('Heel', W - 2, 11);
+  ctx.fillStyle = getCSS(LV.side === 'L' ? '--left' : '--right'); ctx.fillText('Hallux', W - 2, 20);
+}
+function drawSwimLive() {
+  const c = document.getElementById('swim-canvas'); if (!c) return;
+  const W = fitWidth(c) || 600, H = 72;
+  c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px';
+  const ctx = c.getContext('2d'); ctx.scale(DPR, DPR);
+  ctx.fillStyle = getCSS('--surface2'); ctx.fillRect(0, 0, W, H);
+  const hs = LV.hist;
+  if (hs.length < 2) {
+    ctx.fillStyle = getCSS('--fg-muted'); ctx.font = `9px 'IBM Plex Mono',monospace`; ctx.textAlign = 'center';
+    ctx.fillText(LV.connected ? 'waiting for data…' : 'not connected', W / 2, H / 2); return;
+  }
+  const tNow = hs[hs.length - 1].t, tStart = tNow - SWIM_WIN;
+  const labelW = 28, trackX = labelW, trackW = W - labelW - 8, rowH = 22, rowY = [8, 36];
+  const X = tt => trackX + (tt - tStart) / SWIM_WIN * trackW;
+  const col = getCSS(LV.side === 'L' ? '--left' : '--right'), rgb = rgbVar(LV.side === 'L' ? '--left' : '--right');
+  ctx.fillStyle = getCSS('--border'); ctx.fillRect(trackX, rowY[0], trackW, rowH); ctx.fillRect(trackX, rowY[1], trackW, rowH);
+  for (let i = 1; i < hs.length; i++) {
+    const a = hs[i - 1], b = hs[i];
+    const x0 = Math.round(Math.max(trackX, X(a.t))), x1 = Math.round(Math.min(trackX + trackW, X(b.t)));
+    if (x1 > x0) { ctx.fillStyle = `rgba(${rgb},${a.stance ? 0.75 : 0.12})`; ctx.fillRect(x0, rowY[0] + 1, x1 - x0, rowH - 2); }
+  }
+  ctx.font = `600 7px 'IBM Plex Mono',monospace`; ctx.textAlign = 'center';
+  hs.forEach(s => {
+    const x = X(s.t); if (x < trackX) return;
+    if (s.strike) { ctx.fillStyle = col; ctx.fillRect(x - 1, rowY[0] - 2, 2, rowH + 4); ctx.fillText('HS', x, rowY[0] - 3); }
+    if (s.mis) {
+      ctx.fillStyle = getCSS('--hazard'); ctx.fillRect(x - 3, rowY[1] + 3, 6, rowH - 6);
+      ctx.fillStyle = getCSS('--fg'); ctx.textAlign = 'left'; ctx.fillText(s.mis, x + 5, rowY[1] + rowH / 2 + 3); ctx.textAlign = 'center';
+    }
+  });
+  ctx.font = `700 10px 'IBM Plex Sans',sans-serif`; ctx.fillStyle = col; ctx.fillText(LV.side, labelW / 2, rowY[0] + rowH / 2 + 4);
+  ctx.font = `600 7px 'IBM Plex Mono',monospace`; ctx.fillStyle = getCSS('--fg-muted'); ctx.fillText('MISS', labelW / 2, rowY[1] + rowH / 2 + 3);
+  ctx.textAlign = 'right'; ctx.font = `600 8px 'IBM Plex Sans',sans-serif`;
+  const st = hs[hs.length - 1].stance; ctx.fillStyle = st ? col : getCSS('--fg-muted');
+  ctx.fillText(st ? 'STANCE' : 'SWING', W - 4, rowY[0] + rowH / 2 + 3);
+}
+function renderLiveRaw(d) {
+  const el = document.getElementById('jv-list'); if (!el) return;
+  const col = LV.side === 'L' ? 'var(--left)' : 'var(--right)';
+  const rows = d ? [
+    ['Heel', d.heel, FSR_FULL, 0], ['MH5', d.lat, FSR_FULL, 0], ['MH1', d.med, FSR_FULL, 0], ['Hallux', d.toe, FSR_FULL, 0],
+    ['ax', d.ax, 20, 2], ['ay', d.ay, 20, 2], ['az', d.az, 20, 2],
+  ] : [];
+  el.innerHTML = rows.length ? rows.map(([name, v, max, dec]) => {
+    const bip = dec > 0, f = Math.min(1, Math.abs(v) / max) * (bip ? 50 : 100);
+    const left = bip ? (v >= 0 ? 50 : 50 - f) : 0;
+    return `<div class="jv-row"><span class="jv-name" style="color:${bip ? 'var(--fg-muted)' : col}">${name}</span>
+      <div class="jv-track"><div class="jv-fill" style="left:${left}%;width:${f}%;background:${bip ? 'var(--accent)' : col}"></div>${bip ? '<div class="jv-mid"></div>' : ''}</div>
+      <span class="jv-val">${Number(v).toFixed(dec)}</span></div>`;
+  }).join('') : '<div class="jv-row" style="display:block;color:var(--fg-muted)">No data yet</div>';
+  const pk = document.getElementById('jv-peak');
+  if (pk) {
+    const p = LV.lastSwingPeak;
+    const flag = p === null ? '' : p > FW_SLIP ? ' → SLIP range' : p < FW_STUMBLE ? ' → STUMBLE range' : '';
+    pk.innerHTML = `Last swing peak |a|: ${p === null ? '--' : p.toFixed(2) + ' m/s²'}${flag}<br>FSR raw = ADC counts above baseline · accel m/s² (linear)<br>STUMBLE &lt; ${FW_STUMBLE} · SLIP &gt; ${FW_SLIP}`;
+  }
+}
+
+function liveStatusText() {
+  if (RP.active) {
+    const live = LV.connected ? ` · shoe still streaming${LV.rec ? ', REC ' + LV.rec.length + ' rows' : ''}` : '';
+    const ds = RP.dataset && dsInfo(RP.dataset);
+    return `${ds ? ds.short + ' (public dataset)' : RP.fromLive ? 'Review' : 'Replay'} · ${RP.playing ? RP.speed + '×' : 'paused'} · ${fmtClock(RP.pos, true)} / ${fmtClock(RP.dur)}${live}`;
+  }
+  if (!LV.connected) return 'Live · not connected';
+  const stale = !LV.last || performance.now() - LV.lastWall > 1500;
+  const via = LIVE_VIA[LV.transport] || '';
+  const cal = LV.last ? (LV.last.cal ? ' · calibrated' : ' · raw angles') : '';
+  return `Live (${via}) · ${stale ? 'no data' : LV.rx.length + ' Hz'}${cal}${LV.rec ? ` · REC ${LV.rec.length} rows` : ''}`;
+}
+
+// ---- Per-frame update in live mode ----
+function liveFrame() {
+  const d = LV.last, stale = !d || performance.now() - LV.lastWall > 1500;
+  const v = d ? [d.heel, d.lat, d.med, d.toe].map(x => Math.max(0, x || 0)) : [0, 0, 0, 0];
+  // Dataset recordings: heel..toe are the RIGHT foot (and lheel..ltoe the left), whatever the shoe's L/R setting
+  const own = RP.active && RP.dataset ? 'R' : LV.side, other = own === 'L' ? 'R' : 'L';
+  const ownCol = getCSS(own === 'L' ? '--left' : '--right');
+
+  if (RP.active && RP.noFsr) drawFoot('foot-' + own.toLowerCase(), [], own, { sensors: [], note: 'no pressure sensors in this recording' });
+  else drawFoot('foot-' + own.toLowerCase(), v.map(x => x / FSR_FULL), own, { sensors: FSR_LIVE[own], text: v.map(x => String(Math.round(x))) });
+  const ov = d && d.lheel !== undefined && d.lheel !== '' ? [d.lheel, d.llat, d.lmed, d.ltoe].map(x => Math.max(0, Number(x) || 0)) : null;
+  if (RP.active && RP.dataset && !RP.noFsr && ov)      // datasets with both insoles: show the other foot too
+    drawFoot('foot-' + other.toLowerCase(), ov.map(x => x / FSR_FULL), other, { sensors: FSR_LIVE[other], text: ov.map(x => String(Math.round(x))) });
+  else drawFoot('foot-' + other.toLowerCase(), [], other, { sensors: [], note: RP.active && RP.dataset ? (RP.noFsr ? 'no pressure sensors in this recording' : 'not recorded') : 'no sensor' });
+  drawCoP(null, own === 'L' ? ['LAT', 'MED'] : ['MED', 'LAT']);
+  const pose = RP.active && RP.dataset && BV.mode === 'body' ? rowPose(d) : null;
+  const bt = document.getElementById('body-title');
+  if (use3D && pose) {
+    draw3DPose(pose, bodyCaption(), d && d.fog);
+    const want = RP.dataset === 'daphnet' ? 'Body · Daphnet (animated from detected steps)' : 'Body · WearGait-PD (measured joint angles)';
+    if (bt.textContent !== want) bt.textContent = want;
+  } else {
+    if (use3D) draw3DLive(); else drawShoe2D();
+    if (RP.active && RP.dataset) {
+      const want = RP.dataset === 'daphnet' ? 'Ankle (shank) tilt · Daphnet accelerometer, no yaw' : 'Right foot orientation · WearGait dorsal-foot IMU (since first second)';
+      if (bt.textContent !== want) bt.textContent = want;
+    }
+  }
+  drawWaveLive();
+  drawSwimLive();
+  renderLiveRaw(d);
+
+  // Orientation gauges (change since Zero) + acceleration magnitude
+  const a = liveAngles() || { roll: 0, pitch: 0, yaw: 0 };
+  const am = d ? Math.hypot(d.ax || 0, d.ay || 0, d.az || 0) : 0;
+  drawArcGauge('gauge-knee-l', a.roll, 60, ownCol, -60);
+  drawArcGauge('gauge-knee-r', a.pitch, 60, ownCol, -60);
+  drawArcGauge('gauge-hip-l', a.yaw, 180, ownCol, -180);
+  drawArcGauge('gauge-hip-r', am, 25, getCSS('--accent'), 0, '');
+  const setT = (id, val) => { document.getElementById(id).textContent = val; };
+  const setW = (id, pct) => { document.getElementById(id).style.width = Math.max(0, Math.min(100, pct)) + '%'; };
+  setT('gv-knee-l', d ? Math.round(a.roll) + '°' : '--°');
+  setT('gv-knee-r', d ? Math.round(a.pitch) + '°' : '--°');
+  setT('gv-hip-l', d ? Math.round(a.yaw) + '°' : '--°');
+  setT('gv-hip-r', d ? am.toFixed(1) + ' m/s²' : '--');
+
+  // Metric tiles
+  const n = LV.strides.length, mean = n ? LV.strides.reduce((x, y) => x + y, 0) / n : null, lastS = n ? LV.strides[n - 1] : null;
+  setT('m-cadence', mean ? Math.round(120 / mean) : '--'); setW('mb-cadence', mean ? 120 / mean / 140 * 100 : 0);
+  setT('m-stride', lastS ? Math.round(lastS * 1000) : '--'); setW('mb-stride', lastS ? lastS / 2 * 100 : 0);
+  setT('m-asym', d ? d.missteps : '--'); setW('mb-asym', d ? d.missteps * 5 : 0);
+  document.querySelectorAll('.metrics-row .metric-tile')[2].querySelector('.metric-unit').textContent = LV.lastMis ? 'last: ' + LV.lastMis : 'none yet';
+  setT('m-stance', LV.stance === null ? '--' : Math.round(LV.stance)); setW('mb-stance', LV.stance || 0);
+  const covOk = d && d.cov >= 0;
+  setT('m-score', covOk ? d.cov.toFixed(1) : '--'); setW('mb-score', covOk ? d.cov * 10 : 0);
+  document.querySelectorAll('.metrics-row .metric-tile')[4].querySelector('.metric-unit').textContent = covOk ? '% · firmware' : 'needs 20 strides';
+  const al = d ? d.alert : 0, alEl = document.getElementById('m-fog'), alBar = document.getElementById('mb-fog');
+  const alCol = ['var(--ok)', 'var(--warn)', 'var(--danger)', 'var(--danger)'][al] || 'var(--fg-muted)';
+  alEl.textContent = d ? (ALERT_TXT[al] || al) : '--'; alEl.style.color = alCol; alBar.style.background = alCol;
+  alBar.style.width = (d ? al / 3 * 100 : 0) + '%';
+  alEl.closest('.metric-tile').classList.toggle('alarm', al >= 2);
+  document.querySelectorAll('.metrics-row .metric-tile')[5].querySelector('.metric-unit').textContent = d ? `level ${al} of 3` : 'firmware level';
+
+  // Medial / lateral load split
+  const ml = Math.round(LV.ml);
+  document.getElementById('asym-l').style.width = ml + '%';
+  document.getElementById('asym-r').style.width = (100 - ml) + '%';
+  setT('asym-lpct', ml + '%'); setT('asym-rpct', (100 - ml) + '%');
+
+  // Gait phase chips: swing from firmware, stance sub-phase from which sensors are loaded
+  ['ph-heel', 'ph-flat', 'ph-push', 'ph-swing'].forEach(p => { document.getElementById(p).className = 'phase-chip'; });
+  if (d && !stale) {
+    let k = 'ph-swing';
+    if (d.phase === 'STANCE') {
+      const heel = v[0] > FSR_LOADED, fore = Math.max(v[1], v[2], v[3]) > FSR_LOADED;
+      k = heel && !fore ? 'ph-heel' : !heel && fore ? 'ph-push' : 'ph-flat';
+    }
+    document.getElementById(k).classList.add(own === 'L' ? 'active-l' : 'active-r');
+  }
+
+  // Freezing-of-gait badge (firmware fog / fi fields)
+  // Only real detector output is shown here (no simulation): hidden until the data carries fog/fi
+  const fb = document.getElementById('fog-badge'), hasFog = !!d && d.fi !== undefined && d.fi !== '' && (RP.active || (LV.connected && !stale));
+  const who = RP.active && RP.dataset ? 'Detector FoG' : 'Shoe FoG';
+  fb.hidden = !hasFog;
+  if (hasFog) {
+    fb.textContent = d.fog ? `⚠ FREEZE · index ${Number(d.fi).toFixed(1)}` : `${who}: CLEAR · ${Number(d.fi).toFixed(1)}`;
+    fb.className = d.fog ? 'active' : '';
+    fb.title = 'Real freeze-of-gait detection (not simulated). Freeze index = power 3–8 Hz ÷ power 0.5–3 Hz of the vertical ankle acceleration (4 s window); 0 = standing still.';
+  }
+  // BNO086 extras (firmware with gx/sl/imp/iq): real shoe data only, never in the demo
+  const ib = document.getElementById('imu-badge'), hasImu = !!d && d.iq !== undefined && d.iq !== '' && (RP.active ? !RP.dataset : (LV.connected && !stale));
+  ib.hidden = !hasImu;
+  if (hasImu) {
+    const n = (x, k) => (x === undefined || x === '' || Number(x) < 0) ? '–' : Number(x).toFixed(k);
+    const q = Number(d.iq);
+    ib.textContent = `IMU q${q}${Number(d.arvr) ? ' · smooth' : ''} · pitch rate ${n(Math.abs(d.gy), 0)}°/s · stride ${n(d.sl, 2)} m · ${n(d.ws, 2)} m/s · impact ${n(d.imp, 1)} g`;
+    ib.className = q < 2 ? 'low' : '';
+    ib.title = 'IMU accuracy q0–q3 (lowest of rotation/gyro/accel; walk around a little and it rises to 3). ' +
+      'Pitch rate = foot-frame angular velocity (gy). Stride length and walking speed from zero-velocity updates ' +
+      '(IMU on the ankle collar: about ±10–15 %). Impact = 400 Hz accelerometer peak around the last heel strike.';
+  }
+  setT('mode-note', liveStatusText());
+  document.getElementById('live-dot').style.animationPlayState = LV.connected && !stale ? 'running' : 'paused';
+  if (frameCount % 15 === 0) liveUpdateControls();   // REC row count, Review availability
 }
 
 // ── Main loop ──────────────────────────────────────────────────────
@@ -1739,11 +3818,16 @@ let frameCount = 0;
 
 let lastTs = 0;
 function frame(ts) {
-  if (!running) { lastTs = ts; requestAnimationFrame(frame); return; }
-  const dt = lastTs ? Math.min(0.05, Math.max(0, (ts - lastTs) / 1000)) : 0.016; // real time
+  const redraw = !running && DM.renderOnce && gaitMode !== 'live';   // demo seek/step while paused
+  if (!running && !redraw) { lastTs = ts; requestAnimationFrame(frame); return; }
+  DM.renderOnce = false;
+  let dt = redraw ? 0 : lastTs ? Math.min(0.05, Math.max(0, (ts - lastTs) / 1000)) : 0.016; // real time
   lastTs = ts;
+  if (gaitMode !== 'live') dt *= DM.speed;   // demo playback speed
   t += dt;
   frameCount++;
+  if (gaitMode === 'live') { if (RP.active) replayTick(); liveFrame(); requestAnimationFrame(frame); return; }
+  if (!RP.active) { demoLoopCheck(); demoUpdateBar(); }
   if (fogActive) {
     frozenT += dt; fogTimer -= dt * 1000;
     if (fogTimer <= 0) {
@@ -1803,7 +3887,12 @@ function frame(ts) {
     drawFoot('foot-l', fsrL, 'L');
     drawFoot('foot-r', fsrR, 'R');
     drawCoP(metrics);
-    if (use3D) draw3D(metrics); else drawBody(metrics);
+    const bt = document.getElementById('body-title');
+    if (use3D && BV.mode === 'foot') { drawDemoFoot(metrics); if (bt.textContent !== 'Right foot · PhysioNet insole pressure') bt.textContent = 'Right foot · PhysioNet insole pressure'; }
+    else {
+      if (use3D) draw3D(metrics); else drawBody(metrics);
+      if (bt.textContent !== 'Body Node Map · Full Bilateral') bt.textContent = 'Body Node Map · Full Bilateral';
+    }
     drawWave();
   }
 
@@ -1850,8 +3939,9 @@ function frame(ts) {
 
   // FoG badge
   const badge = document.getElementById('fog-badge');
-  badge.textContent = fogActive ? '⚠ FoG DETECTED' : fogPending ? 'FoG: queued' : 'FoG: CLEAR';
+  badge.textContent = fogActive ? '⚠ SIMULATED FoG' : fogPending ? 'Sim FoG: queued' : 'Sim FoG: CLEAR';
   badge.className = fogActive ? 'active' : '';
+  badge.title = 'Simulation only (demo): press Simulate FoG to play a freeze';
 
   // Asymmetry bar
   document.getElementById('asym-l').style.width = metrics.lPct + '%';
@@ -1871,18 +3961,37 @@ function frame(ts) {
 }
 
 function setMode(m, quiet) {
+  if (RP.active && m !== 'live') replayClose();
   gaitMode = m;
   fogActive = false; fogPending = false;
+  const live = m === 'live';
+  if (!live) SRC = 'physionet';
+  document.getElementById('live-ctrls').hidden = !live || SRC !== 'live';   // dataset tabs replay through the live view
+  document.getElementById('btn-fog').hidden = live;
+  document.getElementById('fog-badge').hidden = live;   // demo: simulated badge; live: shown by liveFrame only with real detector data
+  dsUpdateTabs();
+  swimHistory.length = 0; copIdx = 0; waveIdx = 0;
+  updateRunBtn();
+  if (live) {
+    if (!running) { running = true; updateRunBtn(); }   // a paused demo shouldn't freeze the live view
+    liveApplyLabels();
+    liveUpdateControls();
+    transportConfigure();
+    if (!quiet) addEvent('Live mode: Connect USB (cable) or Connect WiFi (battery bank)', 'var(--accent)');
+    return;
+  }
+  liveRestoreLabels();
   const mt = rec().meta.meanTot;
   G.emaL = mt[0]; G.emaR = mt[1]; G.accL = 0; G.accR = 0; G.splits = []; G.strides = []; G.lastHS = { L: null, R: null }; G.lastTO = { L: 0, R: 0 }; G.stance = { L: null, R: null };
   lastStepL = lastStepR = -1; swimHistory.length = 0; copIdx = 0; waveIdx = 0; jvPeak.lk = jvPeak.rk = 0;
   frozenT = t; // restart the recording from its first heel strike
-  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
   const note = document.getElementById('mode-note');
   if (note) note.textContent = 'Playback: ' + rec().meta.file + ' · ' + rec().meta.label;
   if (!quiet) addEvent('Profile: ' + rec().meta.label + ' (' + rec().meta.file + ')', 'var(--accent)');
+  transportConfigure();
 }
 function triggerFoG() {
+  if (gaitMode === 'live' || SRC !== 'physionet') return;   // simulation is for the demo only, never the live shoe
   if (fogActive || fogPending) return;
   fogPending = true;
   addEvent('Simulated FoG queued – starts at next L heel strike', 'var(--fg-muted)');
@@ -1890,10 +3999,16 @@ function triggerFoG() {
 
 function toggleRun() {
   running = !running;
-  const btn = document.getElementById('btn-run');
-  btn.textContent = running ? '■ LIVE' : '▶ PLAY';
-  btn.className = 'btn' + (running ? ' active' : '');
+  updateRunBtn();
   document.getElementById('live-dot').style.animationPlayState = running ? 'running' : 'paused';
+  if (gaitMode === 'live' && LV.connected) addEvent(running ? 'View resumed (jumped to now)' : 'View paused: the shoe keeps streaming and recording', 'var(--fg-muted)');
+}
+function updateRunBtn() {
+  const btn = document.getElementById('btn-run');
+  btn.hidden = RP.active || gaitMode !== 'live';   // replays and demos use the transport bar's play/pause
+  if (gaitMode === 'live') btn.textContent = running ? '⏸ Pause view' : '▶ Resume view';
+  else btn.textContent = running ? '■ LIVE' : '▶ PLAY';
+  btn.className = 'btn' + (running ? ' active' : '');
 }
 
 function toggleTheme() {
@@ -1904,12 +4019,11 @@ function toggleTheme() {
 }
 
 // ── Init events ───────────────────────────────────────────────────
-addEvent('System initialized – 7 nodes active', 'var(--ok)');
-addEvent('L/R insole: 4×FSR + BNO085 each', 'var(--accent)');
-addEvent('Shin/Thigh/Sternum: BNO085 IMU', 'var(--accent)');
-addEvent('Stream: WiFi UDP @ 100Hz/node', 'var(--fg-muted)');
-addEvent('Data: PhysioNet gaitpdb, 100 Hz pressure insoles', 'var(--fg-muted)');
+addEvent('Dashboard ready', 'var(--ok)', 'physionet');
+addEvent('Demo: PhysioNet gaitpdb insoles · joint motion and FoG are simulated', 'var(--fg-muted)', 'physionet');
+addEvent('Live shoe: 4×FSR + BNO086 over USB or WiFi @ 20 Hz · real data only', 'var(--accent)', 'live');
 init3D();
+initShoe3D();
 setMode(gaitMode);
 
 requestAnimationFrame(frame);
