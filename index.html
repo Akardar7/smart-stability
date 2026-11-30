@@ -1710,19 +1710,52 @@ function legAngles3(p) {
 }
 const B3_VIEWS = { side: { az: 0, el: 0.06 }, three: { az: 0.75, el: 0.18 }, front: { az: Math.PI / 2, el: 0.08 } };
 
+// The GPU can drop the WebGL context (driver reset, sleep, too much GPU load); the canvas
+// then goes blank/white for good unless the browser restores it, which Chrome often
+// doesn't after a GPU-process crash. If it isn't restored within 3 s, build a fresh
+// renderer in its place. Scene objects keep their data, so they simply re-upload.
+function make3DRenderer() {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  if (!r.getContext()) throw new Error('no webgl');
+  r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.setClearColor(0x000000, 0);
+  return r;
+}
+function watch3DContext(r) {
+  const cv = r.domElement;
+  cv.addEventListener('webglcontextlost', e => {
+    e.preventDefault();                          // lets the browser restore it if it can
+    if (B3.renderer !== r) return;
+    B3.lost = true;
+    console.warn('3D view: WebGL context lost, recovering');
+    setTimeout(() => { if (B3.lost && B3.renderer === r) rebuild3DRenderer(); }, 3000);
+  });
+  cv.addEventListener('webglcontextrestored', () => {
+    if (B3.renderer !== r) return;
+    B3.lost = false; B3.w = 0;                   // force a resize + full redraw
+    console.warn('3D view: WebGL context restored');
+  });
+}
+function rebuild3DRenderer() {
+  let r;
+  try { r = make3DRenderer(); }
+  catch (e) { setTimeout(rebuild3DRenderer, 5000); return; }   // GPU still down: keep trying
+  const old = B3.renderer;
+  B3.host.replaceChild(r.domElement, old.domElement);
+  try { old.dispose(); } catch (e) {}
+  B3.renderer = r; B3.lost = false; B3.w = 0;
+  watch3DContext(r);
+  console.warn('3D view: new WebGL renderer created');
+}
+
 function init3D() {
   const host = document.getElementById('body3d');
   if (!host || typeof THREE === 'undefined') return;
   host.hidden = false;
   let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    if (!renderer.getContext()) throw new Error('no webgl');
-  } catch (e) { host.hidden = true; return; }
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.setClearColor(0x000000, 0);
+  try { renderer = make3DRenderer(); } catch (e) { host.hidden = true; return; }
   host.insertBefore(renderer.domElement, host.firstChild);
 
   const scene = new THREE.Scene();
@@ -1827,7 +1860,8 @@ function init3D() {
 
   Object.assign(B3, { renderer, scene, camera, host, root, pelvis, torso, legs, arms, grid, fogRing, mats, pods, labels,
     az: B3_VIEWS.three.az, el: B3_VIEWS.three.el, goal: null, dist: 3.7, spin: true,
-    groundOff: 0, prevKey: null, prevX: 0, w: 0, h: 0, v: new THREE.Vector3() });
+    groundOff: 0, prevKey: null, prevX: 0, w: 0, h: 0, v: new THREE.Vector3(), lost: false });
+  watch3DContext(renderer);
   refreshColors3D();
 
   // Drag to orbit
@@ -1879,7 +1913,7 @@ function refreshColors3D() {
 }
 
 function draw3D(metrics) {
-  const B = B3; if (!B.renderer) return;
+  const B = B3; if (!B.renderer || B.lost) return;
   B.root.visible = true; if (B.shoe) B.shoe.g.visible = false; // leaving live mode
   const v = B.v;
   const w = B.host.clientWidth, h = B.host.clientHeight;
@@ -1916,7 +1950,7 @@ function draw3D(metrics) {
 // Measured pose (dataset replays): segment inclinations in degrees, thigh/shank + = distal end forward,
 // foot + = toes up, trunk + = leaning forward. fsr = 4 sites per foot (heel, MH5, MH1, big toe), 0..1.
 function draw3DPose(P, caption, fogOn) {
-  const B = B3; if (!B.renderer) return;
+  const B = B3; if (!B.renderer || B.lost) return;
   B.root.visible = true; if (B.shoe) B.shoe.g.visible = false;
   const w = B.host.clientWidth, h = B.host.clientHeight;
   if (w !== B.w || h !== B.h) { B.w = w; B.h = h; B.renderer.setSize(w, h, false); B.camera.aspect = w / Math.max(1, h); B.camera.updateProjectionMatrix(); }
@@ -3525,7 +3559,7 @@ function draw3DLive() {
 }
 // One shoe: v = [heel, MH5, MH1, big toe] in counts (FSR_FULL = full), q = three.js quaternion or null
 function draw3DShoe(v, q, caption, side) {
-  const B = B3; if (!B.renderer || !B.shoe) return;
+  const B = B3; if (!B.renderer || !B.shoe || B.lost) return;
   const w = B.host.clientWidth, h = B.host.clientHeight;
   if (w !== B.w || h !== B.h) {
     B.w = w; B.h = h; B.renderer.setSize(w, h, false);
