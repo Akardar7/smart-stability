@@ -390,7 +390,9 @@ dialog.net-dlg::backdrop { background: rgba(0,0,0,.5); }
     <div class="mode-switch" role="tablist" aria-label="Data source">
       <button class="mode-btn" role="tab" data-src="live" onclick="setSource('live')" title="Your shoe, over USB or WiFi">Live shoe</button>
       <button class="mode-btn active" role="tab" data-src="physionet" onclick="setSource('physionet')" title="PhysioNet gaitpdb insoles: healthy and Parkinson's (built in)">PhysioNet</button>
+      <!-- Daphnet FoG tab hidden for now; uncomment to restore
       <button class="mode-btn" role="tab" data-src="daphnet" onclick="setSource('daphnet')" title="Daphnet: real freezing of gait, ankle accelerometer, clinician-annotated">Daphnet FoG</button>
+      -->
       <button class="mode-btn" role="tab" data-src="weargait" onclick="setSource('weargait')" title="WearGait-PD: insoles + IMUs, Parkinson's and controls">WearGait-PD</button>
     </div>
     <select id="ds-pick" class="ds-pick" onchange="dsPick(this.value)" aria-label="Recording" hidden></select>
